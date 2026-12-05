@@ -793,6 +793,54 @@ class Store:
                 order["provider_ref"] = provider_ref
             return True, order
 
+    def grant_billing_renewal(
+        self, *, order_id: str, provider_ref: str
+    ) -> tuple[bool, dict[str, Any] | None]:
+        """Grant one subscription renewal's credits, once per provider invoice."""
+        stamp = now_iso()
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT * FROM billing_orders WHERE order_id = ?", (order_id,)
+            ).fetchone()
+            if row is None:
+                conn.rollback()
+                return False, None
+            order = dict(row)
+            if order["status"] != "paid":
+                conn.rollback()
+                return False, order
+            seen = conn.execute(
+                "SELECT 1 FROM quota_events WHERE reason = 'billing_renewal_grant' AND report_id = ?",
+                (provider_ref,),
+            ).fetchone()
+            if seen is not None:
+                conn.commit()
+                return False, order
+            visitor_id = str(order["visitor_id"])
+            account_id = str(order["account_id"]) if order.get("account_id") else ""
+            credits = int(order["credits_total"])
+            if account_id:
+                conn.execute(
+                    "UPDATE accounts SET paid_credits = paid_credits + ? WHERE id = ?",
+                    (credits, account_id),
+                )
+            else:
+                conn.execute(
+                    "INSERT OR IGNORE INTO visitors(id, created_at) VALUES (?, ?)",
+                    (visitor_id, stamp),
+                )
+                conn.execute(
+                    "UPDATE visitors SET paid_credits = paid_credits + ? WHERE id = ?",
+                    (credits, visitor_id),
+                )
+            conn.execute(
+                "INSERT INTO quota_events(visitor_id, report_id, delta, reason, created_at) VALUES (?, ?, ?, 'billing_renewal_grant', ?)",
+                (visitor_id, provider_ref, credits, stamp),
+            )
+            conn.commit()
+            return True, order
+
     def billing_summary(self, visitor_id: str, account_id: str | None = None) -> dict[str, int]:
         with self._connect() as conn:
             visitor = conn.execute(

@@ -1,10 +1,10 @@
 """Six fixed payment slots shared with Pay-Maotang hosts.
 
-TrialLens bills one-time report packs through Stripe and PayPal today. PayPal
-stays unbound by default even when credentials are present, and stablecoin slots
-stay empty until an on-chain adapter exists, so the UI skips them rather than
-showing a dead payment button. Pay-Maotang upgrades can therefore bind a new
-channel in this list without touching checkout code.
+TrialLens bills report packs and one monthly subscription through Stripe
+today. PayPal stays unbound by default even when credentials are present, and
+stablecoin slots stay empty until an on-chain adapter exists, so the UI skips
+them rather than showing a dead payment button. Pay-Maotang upgrades can
+therefore bind a new channel in this list without touching checkout code.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def build_payment_slots(
 ) -> list[dict[str, Any]]:
     """Returns exactly six slots; unbound entries are null and skipped."""
     entries = [
-        _binding("stripe", ["one_time"])
+        _binding("stripe", ["one_time", "subscription"])
         if payments_ready and stripe_ready
         else None,
         _binding("paypal", ["one_time"])

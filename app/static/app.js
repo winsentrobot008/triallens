@@ -9,7 +9,7 @@ const I18N = {
     "hero.lede": "Paste a public URL. Choose a reviewer personality. In a few minutes you get a candid trial report with real screenshots, the exact moments you almost lost them, and the three changes worth making first.",
     "hero.cta": "Run a free trial",
     "hero.secondary": "See what you get",
-    "hero.trust": "1 free report per visitor · no card required · 14-day money-back guarantee when paid plans open",
+    "hero.trust": "1 free report per visitor · no card required · 14-day money-back guarantee on paid plans",
     "mock.verdict": "“I got the idea, but I hesitated at the price.”",
     "mock.meta": "Impatient first-timer · 4 pages · 6 screenshots",
     "mock.fix": "Put the outcome, not the feature list, above the fold.",
@@ -54,7 +54,7 @@ const I18N = {
     "how.fourBody": "The changes most likely to improve trust and conversion, ranked, with the reason each one matters.",
     "pricing.title": "Simple packs, no subscription trap",
     "pricing.sub": "Start free. Buy more when a report saves you a launch mistake.",
-    "pricing.payments": "One-time packs only · Stripe or PayPal when available · USD/EUR/SEK · 14-day money-back guarantee",
+    "pricing.payments": "One-time packs or a monthly subscription · Stripe · USD/EUR/SEK · 14-day money-back guarantee",
     "pricing.notReady": "Checkout is not open yet. Nothing will be charged, and the free trial remains available.",
     "pricing.buy": "Buy {price}",
     "pricing.unavailable": "Checkout coming soon",
@@ -85,6 +85,8 @@ const I18N = {
     "consent.accept": "Accept optional",
     "checkout.title": "Buy a TrialLens pack",
     "checkout.body": "One-time purchase. No subscription is created.",
+    "checkout.titleSubscription": "Subscribe to TrialLens",
+    "checkout.bodySubscription": "Monthly subscription. Stripe renews it each month; cancel anytime.",
     "checkout.currencyLabel": "Currency",
     "checkout.providerLegend": "Payment method",
     "checkout.provider.stripe": "Stripe",
@@ -139,6 +141,7 @@ const I18N = {
     "error.freeUsedHint": "Buy a report pack to keep testing. You can also sign in or create an account to use credits and reports from another browser.",
     "error.freeUsedHintNoEmail": "Buy a report pack to keep testing. Sign-in is unavailable, so credits stay in this browser.",
     "error.freeUsedCta": "Buy a report pack to continue",
+    "error.freeUsedSubscribeCta": "Subscribe monthly",
     "error.freeUsedLogin": "Sign in or create account",
     "error.daily": "The daily limit is reached. Try again tomorrow.",
     "error.vision": "Uploaded media analysis is not available yet. Paste a public URL instead.",
@@ -168,7 +171,7 @@ const I18N = {
     "hero.lede": "粘贴一个公开网址，选一位体验官人设。几分钟后拿到一份真实的试用报告：带过程截图，指出你差点流失用户的那一刻，并给出最值得先改的三件事。",
     "hero.cta": "免费试用一次",
     "hero.secondary": "看看报告长什么样",
-    "hero.trust": "每位访客 1 次免费报告 · 无需信用卡 · 付费套餐开放后享 14 天退款",
+    "hero.trust": "每位访客 1 次免费报告 · 无需信用卡 · 付费套餐享 14 天退款保证",
     "mock.verdict": "“我看懂了，但看到价格时犹豫了一下。”",
     "mock.meta": "急性子新手 · 4 个页面 · 6 张截图",
     "mock.fix": "首屏先说结果，不要把功能列表放在最上面。",
@@ -213,7 +216,7 @@ const I18N = {
     "how.fourBody": "按对信任和转化率的帮助排序，告诉你为什么这三件事值得先做。",
     "pricing.title": "简单套餐，不玩订阅陷阱",
     "pricing.sub": "先免费用。等一份报告帮你避开一次上线失误，再考虑买更多。",
-    "pricing.payments": "仅一次性买断包 · Stripe 或 PayPal（可用时）· USD/EUR/SEK · 14 天退款保证",
+    "pricing.payments": "一次性套餐或月度订阅 · Stripe · USD/EUR/SEK · 14 天退款保证",
     "pricing.notReady": "收银台尚未开放，现在不会产生任何扣款；免费试用仍然可用。",
     "pricing.buy": "购买 {price}",
     "pricing.unavailable": "收银台即将开放",
@@ -244,6 +247,8 @@ const I18N = {
     "consent.accept": "同意可选统计",
     "checkout.title": "购买 TrialLens 套餐",
     "checkout.body": "一次性购买，不会创建订阅。",
+    "checkout.titleSubscription": "订阅 TrialLens",
+    "checkout.bodySubscription": "月度订阅，由 Stripe 每月自动续费，可随时取消。",
     "checkout.currencyLabel": "币种",
     "checkout.providerLegend": "支付方式",
     "checkout.provider.stripe": "Stripe",
@@ -298,6 +303,7 @@ const I18N = {
     "error.freeUsedHint": "购买报告包可继续测试；也可以登录 / 自动创建账号，使用其他浏览器已购的额度与报告。",
     "error.freeUsedHintNoEmail": "购买报告包可继续测试。登录暂不可用，额度仅保留在此浏览器。",
     "error.freeUsedCta": "购买报告包继续测试",
+    "error.freeUsedSubscribeCta": "订阅月度套餐",
     "error.freeUsedLogin": "登录 / 自动创建账号",
     "error.daily": "今天的额度已用完，请明天再试。",
     "error.vision": "上传视频/截图分析还没开放，请先粘贴公开网址。",
@@ -435,6 +441,7 @@ function applyLanguage() {
   renderReports();
   renderBilling();
   renderAccount();
+  if (state.checkoutPlan) renderCheckoutChoice();
 }
 
 function track(name, extra = {}) {
@@ -510,10 +517,12 @@ function showTrialSubmitError(message, showQuotaCta = false) {
     else target.removeAttribute("data-i18n");
   }
   const cta = $("#trial-quota-cta");
+  const subscribe = $("#trial-quota-subscribe");
   const login = $("#trial-quota-login");
   const hint = $("#trial-quota-hint");
   const start = $("#start-trial");
   if (cta) cta.hidden = !showQuotaCta;
+  if (subscribe) subscribe.hidden = !showQuotaCta;
   if (login) login.hidden = !showQuotaCta || !emailAuthAvailable();
   if (hint) {
     hint.hidden = !showQuotaCta;
@@ -534,10 +543,12 @@ function clearTrialSubmitError() {
   setError(target, "");
   target?.removeAttribute("data-i18n");
   const cta = $("#trial-quota-cta");
+  const subscribe = $("#trial-quota-subscribe");
   const login = $("#trial-quota-login");
   const hint = $("#trial-quota-hint");
   const start = $("#start-trial");
   if (cta) cta.hidden = true;
+  if (subscribe) subscribe.hidden = true;
   if (login) login.hidden = true;
   if (hint) hint.hidden = true;
   if (start) start.hidden = false;
@@ -630,9 +641,9 @@ function renderPricing() {
   const grid = $("#pricing-grid");
   if (!grid || !state.config) return;
   grid.innerHTML = "";
-  state.config.pricing.filter((plan) => plan.checkout).forEach((plan, index) => {
+  state.config.pricing.filter((plan) => plan.checkout).forEach((plan) => {
     const card = document.createElement("article");
-    card.className = `price-card${index === 1 ? " featured" : ""}`;
+    card.className = `price-card${plan.billingModel === "subscription" ? " featured" : ""}`;
     const badge = document.createElement("p");
     badge.className = "eyebrow";
     badge.textContent = t("pricing.reportCount", { n: plan.reports });
@@ -640,7 +651,9 @@ function renderPricing() {
     title.textContent = planText(plan);
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent = formatPrice(plan);
+    price.textContent = plan.period === "month"
+      ? `${formatPrice(plan)} ${t("pricing.month")}`
+      : formatPrice(plan);
     const copy = document.createElement("p");
     copy.textContent = translated(`plan.${plan.id}.summary`) || plan.summary[state.lang] || plan.summary.en;
     const button = document.createElement("button");
@@ -721,7 +734,22 @@ function renderCheckoutChoice() {
   const submit = $("#checkout-submit");
   if (!plan || !methodsRoot || !submit) return;
 
-  const methods = state.config?.payments.methods || [];
+  const titleNode = $("#checkout-title");
+  if (titleNode) {
+    titleNode.textContent = plan.billingModel === "subscription"
+      ? t("checkout.titleSubscription")
+      : t("checkout.title");
+  }
+  const copyNode = $("#checkout-copy");
+  if (copyNode) {
+    copyNode.textContent = plan.billingModel === "subscription"
+      ? t("checkout.bodySubscription")
+      : t("checkout.body");
+  }
+
+  const methods = (state.config?.payments.methods || []).filter(
+    (method) => !plan.providers || plan.providers.includes(method)
+  );
   if (!methods.includes(state.checkoutProvider)) {
     state.checkoutProvider = methods[0] || "";
   }
@@ -746,7 +774,10 @@ function renderCheckoutChoice() {
 
   const planName = planText(plan);
   const planLabel = $("#checkout-plan");
-  if (planLabel) planLabel.textContent = `${planName} · ${t("pricing.reportCount", { n: plan.reports })}`;
+  if (planLabel) {
+    const period = plan.period === "month" ? ` ${t("pricing.month")}` : "";
+    planLabel.textContent = `${planName} · ${t("pricing.reportCount", { n: plan.reports })}${period}`;
+  }
   const amount = $("#checkout-amount");
   if (amount) amount.textContent = formatPrice(plan);
   const currency = $("#checkout-currency");
@@ -1461,6 +1492,10 @@ function setupEvents() {
       pricing.tabIndex = -1;
       pricing.focus({ preventScroll: true });
     }
+  });
+  $("#trial-quota-subscribe")?.addEventListener("click", () => {
+    const plan = state.config?.pricing?.find((item) => item.id === "creator_monthly");
+    if (plan) openCheckout(plan);
   });
   $("#trial-quota-login")?.addEventListener("click", openAuthDialog);
   $("#trial-form")?.addEventListener("submit", submitTrial);

@@ -1,9 +1,9 @@
-"""Minimal one-time credit-pack billing for TrialLens.
+"""Report-pack and subscription billing for TrialLens.
 
-Only two plans are purchasable in the MVP. The server owns the price table and
-never trusts a client-supplied amount or currency. Stripe is called over HTTPS
-with the secret key; PayPal uses the Orders v2 API. Both provider environments
-are server-configured.
+Two one-time packs and one monthly subscription are purchasable. The server
+owns the price table and never trusts a client-supplied amount or currency.
+Stripe is called over HTTPS with the secret key; PayPal uses the Orders v2 API
+for one-time packs only. Both provider environments are server-configured.
 """
 
 from __future__ import annotations
@@ -23,13 +23,22 @@ PROVIDERS: tuple[str, ...] = ("stripe", "paypal")
 PLANS: dict[str, dict[str, Any]] = {
     "single": {
         "credits": 1,
+        "mode": "payment",
         "prices": {"USD": 490, "EUR": 450, "SEK": 4900},
         "name": {"en": "Single report", "zh": "单次报告"},
     },
     "creator": {
         "credits": 10,
+        "mode": "payment",
         "prices": {"USD": 990, "EUR": 890, "SEK": 9900},
         "name": {"en": "Creator pack", "zh": "创作者 10 次包"},
+    },
+    "creator_monthly": {
+        "credits": 10,
+        "mode": "subscription",
+        "interval": "month",
+        "prices": {"USD": 990, "EUR": 890, "SEK": 9900},
+        "name": {"en": "Creator monthly", "zh": "创作者月付包"},
     },
 }
 
@@ -61,6 +70,8 @@ def resolve_plan(plan_id: str, currency: str) -> dict[str, Any]:
         "currency": code,
         "amount_minor": int(amount_minor),
         "name": plan["name"],
+        "mode": str(plan["mode"]),
+        "interval": str(plan.get("interval") or ""),
     }
 
 
@@ -119,11 +130,13 @@ async def create_stripe_checkout(
     description: str,
     success_url: str,
     cancel_url: str,
+    mode: str = "payment",
+    interval: str = "",
 ) -> tuple[str, str]:
     if not settings.stripe_secret_key:
         raise BillingError("STRIPE_NOT_CONFIGURED", "Stripe is not configured.", 503)
     data = {
-        "mode": "payment",
+        "mode": mode,
         "success_url": success_url,
         "cancel_url": cancel_url,
         "client_reference_id": order_id,
@@ -134,6 +147,14 @@ async def create_stripe_checkout(
         "line_items[0][price_data][unit_amount]": str(amount_minor),
         "line_items[0][price_data][product_data][name]": description,
     }
+    if mode == "subscription":
+        if interval not in {"month", "year"}:
+            raise BillingError("PLAN_INVALID", "The subscription interval is invalid.", 400)
+        data["line_items[0][price_data][recurring][interval]"] = interval
+        # Renewal invoices carry the subscription metadata; the webhook uses
+        # order_id to grant the monthly credit top-up.
+        data["subscription_data[metadata][order_id]"] = order_id
+        data["subscription_data[metadata][plan_id]"] = plan_id
     try:
         async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
             response = await client.post(

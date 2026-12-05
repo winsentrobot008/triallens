@@ -43,6 +43,12 @@
     document.documentElement.lang = shown === "zh" ? "zh-CN" : "en";
     const title = document.documentElement.dataset[shown === "zh" ? "titleZh" : "titleEn"];
     if (title) document.title = title;
+    const heading = document.getElementById("legal-title");
+    if (heading) {
+      const label = document.documentElement.dataset[shown === "zh" ? "h1Zh" : "h1En"];
+      if (label) heading.textContent = label;
+      heading.lang = shown === "zh" ? "zh-CN" : "en";
+    }
     for (const block of blocks) block.hidden = block.dataset.langBlock !== shown;
     if (toggle) toggle.textContent = shown === "zh" ? "English" : "中文";
     if (notice) {

@@ -95,6 +95,8 @@ PRICING = [
         "id": "single",
         "reports": 1,
         "period": "one-time",
+        "billingModel": "one_time",
+        "providers": ["stripe", "paypal"],
         "checkout": True,
         "price": {"usd": 4.9, "eur": 4.5, "sek": 49},
         "name": {"en": "Single report", "zh": "单次报告"},
@@ -107,6 +109,8 @@ PRICING = [
         "id": "creator",
         "reports": 10,
         "period": "one-time",
+        "billingModel": "one_time",
+        "providers": ["stripe", "paypal"],
         "checkout": True,
         "price": {"usd": 9.9, "eur": 8.9, "sek": 99},
         "name": {"en": "Creator pack", "zh": "创作者 10 次包"},
@@ -116,9 +120,25 @@ PRICING = [
         },
     },
     {
+        "id": "creator_monthly",
+        "reports": 10,
+        "period": "month",
+        "billingModel": "subscription",
+        "providers": ["stripe"],
+        "checkout": True,
+        "price": {"usd": 9.9, "eur": 8.9, "sek": 99},
+        "name": {"en": "Creator monthly", "zh": "创作者月付包"},
+        "summary": {
+            "en": "Ten reports every month for teams that ship often. Renews monthly; cancel anytime.",
+            "zh": "每月 10 次报告，适合经常上线的团队。按月续费，可随时取消。",
+        },
+    },
+    {
         "id": "studio",
         "reports": 30,
         "period": "month",
+        "billingModel": "subscription",
+        "providers": ["stripe"],
         "checkout": False,
         "comingSoon": True,
         "price": {"usd": 19.9, "eur": 17.9, "sek": 199},
@@ -961,7 +981,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ),
                 "currencies": ["USD", "EUR", "SEK"],
                 "refundDays": 14,
-                "plans": ["single", "creator"],
+                "plans": ["single", "creator", "creator_monthly"],
             },
             "uploads": {
                 "ready": settings.vision_ready,
@@ -1118,6 +1138,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             plan = billing.resolve_plan(body.plan_id, body.currency)
         except BillingError as exc:
             return _error(exc.status, exc.code, str(exc))
+        if plan["mode"] == "subscription" and provider != "stripe":
+            return _error(
+                422,
+                "PROVIDER_UNSUPPORTED",
+                "Monthly subscriptions are available with Stripe only.",
+            )
 
         order_id = new_id()
         store.create_billing_order(
@@ -1144,6 +1170,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     description=plan["name"]["en"],
                     success_url=success_url,
                     cancel_url=cancel_url,
+                    mode=plan["mode"],
+                    interval=plan["interval"],
                 )
             else:
                 provider_ref, checkout_url = await billing.create_paypal_order(
@@ -1169,6 +1197,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "currency": plan["currency"],
                 "amountMinor": plan["amount_minor"],
                 "credits": plan["credits"],
+                "billingModel": "subscription" if plan["mode"] == "subscription" else "one_time",
+                "interval": plan["interval"] or "one_time",
                 "checkoutUrl": checkout_url,
             },
             status_code=201,
@@ -1246,6 +1276,42 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return _error(400, "PAYMENT_EVENT_INVALID", "The Stripe event is not valid JSON.")
         if not isinstance(event, dict):
             return _error(400, "PAYMENT_EVENT_INVALID", "The Stripe event is invalid.")
+        if event.get("type") == "invoice.paid":
+            invoice = (event.get("data") or {}).get("object") or {}
+            if not isinstance(invoice, dict):
+                return _error(400, "PAYMENT_EVENT_INVALID", "The Stripe event is invalid.")
+            # Only renewal cycles top up credits; the first invoice is granted
+            # by checkout.session.completed.
+            if invoice.get("billing_reason") != "subscription_cycle":
+                return {"ok": True, "received": True, "ignored": True}
+            details = invoice.get("subscription_details")
+            metadata = details.get("metadata") if isinstance(details, dict) else {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+            order_id = metadata.get("order_id")
+            if not isinstance(order_id, str) or not REPORT_ID_RE.fullmatch(order_id):
+                return _error(400, "ORDER_ID_INVALID", "The Stripe invoice has no order id.")
+            order = store.get_billing_order(order_id)
+            if order is None:
+                return _error(404, "ORDER_NOT_FOUND", "Order not found.")
+            if order["provider"] != "stripe" or order["status"] != "paid":
+                return {"ok": True, "received": True, "ignored": True}
+            try:
+                amount_paid = int(invoice.get("amount_paid"))
+            except (TypeError, ValueError):
+                return _error(422, "PAYMENT_AMOUNT_MISMATCH", "The Stripe amount is missing.")
+            currency = str(invoice.get("currency") or "").upper()
+            if amount_paid != int(order["amount_minor"]) or currency != str(order["currency"]):
+                return _error(
+                    422, "PAYMENT_AMOUNT_MISMATCH", "The renewal amount does not match the order."
+                )
+            invoice_id = invoice.get("id")
+            if not isinstance(invoice_id, str) or not invoice_id:
+                return _error(400, "PAYMENT_EVENT_INVALID", "The Stripe invoice id is missing.")
+            granted, _ = store.grant_billing_renewal(
+                order_id=order_id, provider_ref=invoice_id
+            )
+            return {"ok": True, "received": True, "duplicate": not granted}
         if event.get("type") not in {
             "checkout.session.completed",
             "checkout.session.async_payment_succeeded",

@@ -1,5 +1,7 @@
 import hashlib
 import hmac
+import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -45,6 +47,138 @@ def test_resolve_plan_rejects_non_mvp_plans_and_currencies(plan_id, currency, co
     with pytest.raises(BillingError) as error:
         resolve_plan(plan_id, currency)
     assert error.value.code == code
+
+
+def test_monthly_subscription_is_server_owned_and_recurring():
+    plan = resolve_plan("creator_monthly", "sek")
+    assert plan["mode"] == "subscription"
+    assert plan["interval"] == "month"
+    assert plan["amount_minor"] == 9900
+    assert plan["credits"] == 10
+
+
+def test_studio_stays_coming_soon_without_checkout():
+    from app.main import PRICING
+
+    studio = next(item for item in PRICING if item["id"] == "studio")
+    assert studio["checkout"] is False
+    assert studio["comingSoon"] is True
+    monthly = next(item for item in PRICING if item["id"] == "creator_monthly")
+    assert monthly["checkout"] is True
+    assert monthly["billingModel"] == "subscription"
+
+
+def test_payment_slots_bind_stripe_for_packs_and_subscriptions():
+    from app.payment_slots import build_payment_slots
+
+    slots = build_payment_slots(payments_ready=True, stripe_ready=True, paypal_ready=False)
+    assert [slot["channel"] for slot in slots] == ["stripe", None, None, None, None, None]
+    assert set(slots[0]["billingModes"]) == {"one_time", "subscription"}
+
+
+def test_checkout_rejects_paypal_for_the_subscription(tmp_path, monkeypatch):
+    no_jobs(monkeypatch)
+    settings = make_settings(
+        tmp_path,
+        payments_ready=True,
+        paypal_client_id="test-paypal-client",
+        paypal_client_secret="test-paypal-secret",
+        paypal_api_url="https://api-m.sandbox.paypal.com",
+    )
+    app = create_app(settings)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/billing/checkout",
+            json={"plan_id": "creator_monthly", "currency": "usd", "provider": "paypal"},
+        )
+    assert response.status_code == 422
+    assert response.json()["code"] == "PROVIDER_UNSUPPORTED"
+
+
+def test_subscription_checkout_requests_a_recurring_stripe_price(tmp_path, monkeypatch):
+    no_jobs(monkeypatch)
+    captured = {}
+
+    async def fake_stripe_checkout(settings, **kwargs):
+        captured.update(kwargs)
+        return "cs_test_monthly", "https://checkout.stripe.com/c/pay/test"
+
+    monkeypatch.setattr(billing, "create_stripe_checkout", fake_stripe_checkout)
+    settings = make_settings(
+        tmp_path,
+        payments_ready=True,
+        stripe_secret_key="test-stripe-secret",
+    )
+    app = create_app(settings)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/billing/checkout",
+            json={"plan_id": "creator_monthly", "currency": "usd", "provider": "stripe"},
+        )
+    assert response.status_code == 201, response.text
+    payload = response.json()
+    assert payload["billingModel"] == "subscription"
+    assert payload["interval"] == "month"
+    assert captured["mode"] == "subscription"
+    assert captured["interval"] == "month"
+    assert captured["amount_minor"] == 990
+
+
+def test_stripe_renewal_invoice_grants_credits_once(tmp_path, monkeypatch):
+    no_jobs(monkeypatch)
+    settings = make_settings(
+        tmp_path,
+        payments_ready=True,
+        stripe_secret_key="test-stripe-secret",
+        stripe_webhook_secret="whsec_test",
+    )
+    app = create_app(settings)
+    order_id = "d" * 32
+    with TestClient(app) as client:
+        client.get("/api/reports")
+        visitor_id = visitor_from_client(client)
+        app.state.store.create_billing_order(
+            order_id=order_id,
+            visitor_id=visitor_id,
+            plan_id="creator_monthly",
+            credits_total=10,
+            currency="USD",
+            amount_minor=990,
+            provider="stripe",
+        )
+        app.state.store.set_billing_provider_ref(order_id, "cs_test_subscription")
+        app.state.store.mark_billing_order_paid(
+            order_id=order_id, provider_ref="cs_test_subscription"
+        )
+
+        event = {
+            "type": "invoice.paid",
+            "data": {
+                "object": {
+                    "id": "in_test_renewal_1",
+                    "billing_reason": "subscription_cycle",
+                    "amount_paid": 990,
+                    "currency": "usd",
+                    "subscription_details": {"metadata": {"order_id": order_id}},
+                }
+            },
+        }
+        raw = json.dumps(event).encode()
+        stamp = int(time.time())
+        signature = hmac.new(
+            b"whsec_test", f"{stamp}.".encode() + raw, hashlib.sha256
+        ).hexdigest()
+        headers = {"stripe-signature": f"t={stamp},v1={signature}"}
+
+        first = client.post("/api/billing/webhook/stripe", content=raw, headers=headers)
+        second = client.post("/api/billing/webhook/stripe", content=raw, headers=headers)
+        summary = client.get("/api/billing/me")
+
+    assert first.status_code == 200, first.text
+    assert first.json()["duplicate"] is False
+    assert second.status_code == 200, second.text
+    assert second.json()["duplicate"] is True
+    assert summary.json()["paidCredits"] == 20
 
 
 def test_stripe_signature_requires_the_exact_payload_and_timestamp():
