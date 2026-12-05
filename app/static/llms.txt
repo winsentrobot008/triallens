@@ -1,0 +1,189 @@
+# TrialLens — machine-readable capability guide
+
+TrialLens runs a realistic reviewer through a public web page and returns a
+human-style trial report: a 100-point score, first-impression notes, a
+screenshot-backed walkthrough with waits, visual critiques and exactly three
+prioritised conversion fixes.
+
+Base URL: https://trial.008ai.online
+Human UI: https://trial.008ai.online/
+OpenAPI: https://trial.008ai.online/openapi.yaml
+
+## What it accepts
+
+- A public http or https page on port 80/443.
+- A persona: impatient-newbie, visual-critic, paid-buyer, mobile-thumb, skeptical-veteran.
+- Language: en or zh.
+- Joint audit: 2–3 personas on one URL, capped at 3.
+- Optional one-sentence goal (max 200 characters).
+
+Private, loopback, link-local, reserved and numeric-encoded hosts are rejected.
+The reviewer only visits public pages and never completes payments, logs in,
+uploads, deletes or submits forms.
+
+## Human flow (browser)
+
+1. GET /api/config for personas, pricing, quotas and honest capability flags.
+2. GET / — three-step UI.
+3. POST /api/trials with a browser session cookie.
+4. Poll GET /api/trials/{id} until status is completed or failed. The status
+   includes mode, partial and the selected persona ids.
+5. Read GET /r/{id} (private by default; the owner can enable a public
+   read-only link with POST /api/reports/{id}/share). The public report never
+   exposes the follow-up panel or private message history.
+6. Follow up as the owner: GET/POST /api/trials/{id}/ask. History and answers
+   are owner/admin-only.
+7. Export GET /r/{id}.md or delete DELETE /api/reports/{id}.
+
+Free trial: 1 per visitor, 3 per hashed IP per day, global daily cap. A failed
+review refunds the free trial automatically. Admin and machine-created reports
+do not consume a human free trial.
+
+Reviewers: impatient-newbie (first five seconds), visual-critic (layout and
+typography), paid-buyer (pricing and trust), mobile-thumb (390x844 mobile),
+skeptical-veteran (proof, limits, terms/refund consistency). A joint audit uses
+2–3 personas sharing one browser crawl per viewport class. If one reviewer fails
+while at least two succeed, the report is marked partial and the single trial
+credit is refunded.
+
+Follow-ups: 5 rounds per reviewer, 500-character questions, 20/hour per IP.
+A failed answer does not consume a round.
+
+Health: GET /health returns liveness/readiness flags without exposing secrets.
+
+## Deployment architecture
+
+- The production container is stateless. Reports, screenshots, upload sources
+  and extracted frames live in S3-compatible object storage (AWS S3 or
+  Cloudflare R2) under keys such as reports/<id>/... and uploads/<id>/....
+- A local filesystem driver is the development fallback; the cloud deployment
+  must not rely on a persistent local report volume.
+- State (visitors, reports, quota, follow-up messages) lives in Postgres when
+  TRIALLENS_DATABASE_URL is configured; SQLite remains the local fallback.
+- Each job uses an isolated temporary work directory, removed after success,
+  failure or shutdown. SIGTERM stops active browser engine processes.
+- GET /health is used by the container healthcheck and includes databaseReady.
+
+## Retention and deletion
+
+- Reports are private by default and retained for 30 days.
+- Expiry or owner deletion removes the database report, cascades
+  report_messages, and deletes the report and upload object-storage prefixes.
+- A background loop repeats the expiry purge every
+  `TRIALLENS_CLEANUP_INTERVAL_SECONDS` (default 6 hours). Orphan uploads with no
+  report expire on the same schedule.
+- Uploaded media is bound to the visitor that uploaded it, and a machine Bearer
+  key can only read reports it created.
+- Storage failures during cleanup are logged; the API returns
+  STORAGE_UNAVAILABLE (503) when a storage-dependent request cannot proceed.
+
+## Machine flow
+
+Discovery: GET /api/v1/trials (public, no auth).
+
+Create: POST /api/v1/trials
+Authorization: Bearer <TRIALLENS_API_KEYS>. The x402 402 challenge is published
+for discovery only; X-PAYMENT proof verification is not implemented, so an
+unauthenticated machine call cannot complete yet.
+
+Request JSON:
+{
+  "url": "https://example.com",
+  "persona": "paid-buyer",
+  "language": "en",
+  "customGoal": "Does the refund policy feel obvious?"
+}
+
+Response 202:
+{
+  "ok": true,
+  "id": "32-hex-id",
+  "status": "queued",
+  "statusUrl": "/api/v1/trials/<id>"
+}
+
+Call GET /api/v1/trials/<id> with the same Authorization header to read status.
+The status includes mode, partial, and the selected persona ids. When the
+report is completed, the response includes the full report JSON (score, verdict,
+journey, visual findings, top 3, metrics, screenshot file names).
+Screenshot bytes are served from /media/<id>/<file> on the TrialLens domain.
+
+## Payments and fail-closed behaviour
+
+- Human checkout is implemented for two one-time packs: `single` (1 report)
+  USD 4.9 / EUR 4.5 / SEK 49, and `creator` (10 reports) USD 9.9 / EUR 8.9 /
+  SEK 99. The `studio` monthly pack is coming soon and has no checkout.
+- Checkout is refused with 503 PAYMENTS_NOT_READY until
+  TRIALLENS_PAYMENTS_READY=true and Stripe or PayPal is configured.
+- Flow:
+  1. POST /api/billing/checkout {plan_id, currency, provider} returns orderId
+     and checkoutUrl (Stripe Checkout or PayPal approval).
+  2. Stripe: the signed webhook POST /api/billing/webhook/stripe grants the
+     credits. PayPal: after approval, POST /api/billing/confirm {order_id}
+     captures and verifies the order, then grants the credits.
+  3. GET /api/billing/me returns free remaining, paidCredits and recent orders.
+- provider_ref is unique per order; a repeated webhook or confirm never grants
+  credits twice.
+- A trial consumes free quota first, then one paid credit. A failed or
+  interrupted report refunds that credit.
+- `payments.methods` lists only providers configured on the server.
+- No Alipay or WeChat Pay.
+- Machine billing is NOT configured by default:
+  - 503 PAYMENTS_NOT_CONFIGURED when neither Bearer keys nor an x402 address is
+    configured.
+  - 402 with an x402 `accepts` array when TRIALLENS_X402_ADDRESS is set:
+    scheme=exact, network=polygon, asset=USDT, maxAmountRequired from server
+    configuration, payTo=server address, resource=this endpoint.
+    The challenge is informational until X-PAYMENT proof verification ships;
+    Bearer keys are the only working machine authentication today.
+- Never treat an unverified payment or a client-supplied price as valid.
+
+## Pricing (server-owned)
+
+Single report: USD 4.9 / EUR 4.5 / SEK 49.
+Creator 10-pack: USD 9.9 / EUR 8.9 / SEK 99.
+Machine list price: 2.50 USDT per report (server configuration may override).
+Only the single and creator one-time packs can be purchased. The Studio
+monthly subscription is not open for checkout. Human payment methods are
+Stripe Checkout and PayPal when configured by the server; Alipay and WeChat Pay
+are not supported. Every paid pack includes the 14-day money-back guarantee.
+
+## Limits and timeouts
+
+- Engine timeout: 300 seconds.
+- Max pages per persona: 4–6.
+- Uploads: MP4/WebM up to 50 MB or PNG/JPG/WebP, max 5 extracted frames.
+- Upload analysis requires a configured vision provider; otherwise
+  503 VISION_NOT_CONFIGURED.
+- Per-IP rate limits: 5 trials/hour, 10 uploads/hour, 5 waitlist/hour.
+- Follow-ups: 5 rounds per reviewer, 500-character questions, 20/hour per IP.
+- Joint audits: 2–3 personas; one shared crawl per viewport class.
+
+## Error envelope
+
+{ "ok": false, "code": "CODE", "detail": "human-readable message" }
+
+Common codes:
+- URL_REQUIRED, URL_INVALID, URL_PRIVATE_HOST, URL_DNS_FAILED,
+  URL_PORT_BLOCKED, URL_SCHEME_BLOCKED, URL_CREDENTIALS_BLOCKED
+- PERSONA_INVALID
+- FREE_TRIAL_USED, DAILY_IP_LIMIT, DAILY_CAP_REACHED, RATE_LIMITED
+- VISION_NOT_CONFIGURED, UPLOAD_NOT_FOUND, UPLOAD_INVALID,
+  UPLOAD_TOO_LARGE, FFMPEG_UNAVAILABLE
+- REPORT_NOT_FOUND, REPORT_NOT_READY
+- FOLLOWUP_LIMIT, FOLLOWUP_UNAVAILABLE, QUESTION_TOO_SHORT, QUESTION_TOO_LONG
+- JOINT_PERSONA_LIMIT, JOINT_URL_ONLY, PERSONA_INVALID
+- PAYMENTS_NOT_CONFIGURED (503), PAYMENT_REQUIRED (402)
+- STORAGE_UNAVAILABLE (503)
+- LLM_NOT_CONFIGURED, LLM_UNAVAILABLE, ENGINE_FAILED, ENGINE_TIMEOUT
+
+## Data handling
+
+- Reports are private by default and kept 30 days; owners can delete them.
+- The language model receives page titles, short visible-text excerpts, timings,
+  layout facts and the optional goal — never cookies, headers or credentials.
+- IPs are stored only as a keyed hash for daily abuse limits.
+- Optional first-party analytics run only after explicit consent; no ads and no
+  third-party trackers.
+
+Contact: hello@008ai.online

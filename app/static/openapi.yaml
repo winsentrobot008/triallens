@@ -1,0 +1,979 @@
+openapi: 3.0.3
+info:
+  title: TrialLens API
+  version: 0.1.0
+  description: >
+    Human-style website trial reports. A reviewer visits a public page,
+    captures screenshots and timings, and a language model writes a plain-
+    language report with three prioritised conversion fixes.
+  contact:
+    name: 008AI Support
+    email: hello@008ai.online
+  license:
+    name: Proprietary API Terms
+    url: https://trial.008ai.online/terms
+servers:
+  - url: https://trial.008ai.online
+    description: Production
+  - url: http://127.0.0.1:8095
+    description: Local development
+tags:
+  - name: Discovery
+  - name: Trials
+  - name: Reports
+  - name: Payments
+security: []
+paths:
+  /api/config:
+    get:
+      tags: [Discovery]
+      operationId: getConfig
+      summary: Read UI configuration, personas, pricing, quotas and payment boundaries.
+      description: >
+        Public UI configuration. Payment status is reported honestly:
+        paymentsReady is false until real checkout and the shared ledger are
+        wired. Only Stripe and PayPal are advertised; Alipay and WeChat Pay are
+        not supported.
+      responses:
+        "200":
+          description: Current personas, pricing, quotas and capability flags.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigResponse"
+  /api/v1/trials:
+    get:
+      tags: [Discovery]
+      operationId: discoverTrials
+      summary: Read TrialLens capability, pricing, auth and payment status.
+      responses:
+        "200":
+          description: Capability document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Discovery"
+    post:
+      tags: [Trials]
+      operationId: createMachineTrial
+      summary: Queue a trial report for a public URL.
+      description: >
+        Requires a Bearer API key. When machine billing is unconfigured the
+        endpoint fails closed with 503. When an x402 address is configured
+        without a Bearer key it returns 402 with an accepts array, but X-PAYMENT
+        proof verification is not implemented yet, so the challenge cannot be
+        completed.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrialRequest"
+      responses:
+        "202":
+          description: Trial queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialAccepted"
+        "402":
+          description: Payment required (x402 USDT on Polygon).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+        "422":
+          description: Invalid URL or persona.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Machine billing not configured, or daily capacity reached.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/trials/{id}:
+    get:
+      tags: [Trials]
+      operationId: getMachineTrial
+      summary: Read status and the completed report JSON for a machine-created trial.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{32}$"
+      responses:
+        "200":
+          description: Status, plus the full report when completed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialStatus"
+        "401":
+          description: Missing or invalid Bearer key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: x402 payment required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+        "404":
+          description: Report not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Machine billing not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/trials/{id}:
+    get:
+      tags: [Trials]
+      operationId: getTrialStatus
+      summary: Read the status and progress of a trial.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{32}$"
+      responses:
+        "200":
+          description: Trial status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialStatus"
+        "404":
+          description: Not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/trials:
+    post:
+      tags: [Trials]
+      operationId: createHumanTrial
+      summary: Queue a trial from the browser UI (signed session cookie).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrialRequest"
+      responses:
+        "202":
+          description: Trial queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialAccepted"
+        "403":
+          description: Free trial already used.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Rate or daily limit reached.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Invalid URL, persona set, joint upload mode or missing upload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/reports/{id}/share:
+    post:
+      tags: [Reports]
+      operationId: setReportShare
+      summary: Enable or disable a public read-only report link.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        "200":
+          description: Share state and public URL.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  shareEnabled:
+                    type: boolean
+                  shareUrl:
+                    type: string
+                    format: uri
+        "404":
+          description: Not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/reports/{id}:
+    delete:
+      tags: [Reports]
+      operationId: deleteReport
+      summary: Permanently delete a report and its screenshots.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted.
+        "404":
+          description: Not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/trials/{id}/ask:
+    get:
+      tags: [Follow-up]
+      operationId: getFollowupHistory
+      summary: Read the owner-only follow-up history for one reviewer.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: personaId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Remaining rounds, reviewers and messages.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  maxRounds:
+                    type: integer
+                  remaining:
+                    type: integer
+                  personaId:
+                    type: string
+                  personas:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        tagline:
+                          type: string
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FollowupMessage"
+                  suggestions:
+                    type: array
+                    items:
+                      type: string
+        "404":
+          description: Not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      tags: [Follow-up]
+      operationId: askReviewer
+      summary: Ask the same reviewer a follow-up question.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskRequest"
+      responses:
+        "200":
+          description: Answer, evidence and remaining rounds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskAnswer"
+        "429":
+          description: Follow-up round limit or rate limit reached.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Follow-up model unavailable; no round consumed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /health:
+    get:
+      operationId: health
+      summary: Container and service health
+      description: >
+        Liveness/readiness probe used by the container healthcheck. It reports
+        whether the report writer, optional vision provider and billing are
+        configured; it does not expose credentials.
+      responses:
+        "200":
+          description: Service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  service:
+                    type: string
+                  databaseReady:
+                    type: boolean
+                  llmReady:
+                    type: boolean
+                  visionReady:
+                    type: boolean
+                  paymentsReady:
+                    type: boolean
+  /api/billing/checkout:
+    post:
+      tags: [Payments]
+      operationId: createBillingCheckout
+      summary: Create a one-time Stripe or PayPal checkout.
+      description: >
+        Creates an order owned by the caller's browser session. The server owns
+        the plan, amount and currency. Requires TRIALLENS_PAYMENTS_READY and the
+        selected provider's server credentials. Only single and creator
+        one-time packs are accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingCheckoutRequest"
+      responses:
+        "201":
+          description: Checkout order created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingCheckoutResponse"
+        "400":
+          description: Invalid plan or currency.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Invalid payment provider.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Checkout rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Checkout or the selected provider is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/billing/confirm:
+    post:
+      tags: [Payments]
+      operationId: confirmPaypalBillingOrder
+      summary: Capture and confirm an approved PayPal order.
+      description: >
+        Captures the PayPal Orders v2 order, verifies the server-owned amount and
+        currency, and grants credits idempotently. Only the visitor who owns the
+        order, or an admin, may confirm it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id]
+              properties:
+                order_id:
+                  type: string
+                  pattern: "^[0-9a-f]{32}$"
+      responses:
+        "200":
+          description: Payment confirmed, or already confirmed without a duplicate grant.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  paid:
+                    type: boolean
+                  duplicate:
+                    type: boolean
+                  creditsAdded:
+                    type: integer
+                  paidCredits:
+                    type: integer
+        "404":
+          description: Order not found or not owned by the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The order is not a ready PayPal order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: PayPal payment is incomplete or the amount does not match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: PayPal is not configured or unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/billing/me:
+    get:
+      tags: [Payments]
+      operationId: getBillingSummary
+      summary: Read free quota, paid credits and recent orders.
+      description: >
+        Returns the caller's server-owned credit balance. After a checkout
+        return, the browser refreshes this endpoint until Stripe's signed webhook
+        marks the order paid, or the PayPal confirmation endpoint finalizes it.
+      responses:
+        "200":
+          description: Billing balance and recent orders.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingSummary"
+        "429":
+          description: Rate limit exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/billing/webhook/stripe:
+    post:
+      tags: [Payments]
+      operationId: stripeBillingWebhook
+      summary: Grant credits after a verified Stripe Checkout payment.
+      description: >
+        Verifies Stripe-Signature with a five-minute timestamp tolerance,
+        accepts only paid checkout session events, verifies the server-owned
+        amount and currency, and grants credits idempotently.
+      parameters:
+        - in: header
+          name: Stripe-Signature
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event accepted, ignored, or already applied.
+        "400":
+          description: Signature, event or order id is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The Stripe session does not match the stored order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: The paid amount or currency does not match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: The Stripe webhook secret is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        TrialLens machine API key (TRIALLENS_API_KEYS). x402 callers instead send
+        an X-PAYMENT proof and no Bearer key.
+  schemas:
+    TrialRequest:
+      type: object
+      description: >
+        url is required for url mode and for machine calls; persona defaults to
+        impatient-newbie when omitted. personas (2-3) creates a joint audit and
+        requires a public URL. uploadId is required for upload mode.
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Public http/https page on port 80/443.
+        persona:
+          type: string
+          default: impatient-newbie
+          enum: [impatient-newbie, visual-critic, paid-buyer, mobile-thumb, skeptical-veteran]
+        personas:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            enum: [impatient-newbie, visual-critic, paid-buyer, mobile-thumb, skeptical-veteran]
+          description: Two or three personas create a joint audit. Omit for a single reviewer.
+        language:
+          type: string
+          enum: [en, zh]
+          default: en
+        customGoal:
+          type: string
+          maxLength: 200
+        mode:
+          type: string
+          enum: [url, upload]
+          default: url
+        uploadId:
+          type: string
+          description: Required when mode is upload.
+    TrialAccepted:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        id:
+          type: string
+        status:
+          type: string
+          enum: [queued]
+        statusUrl:
+          type: string
+          description: Machine status URL returned by POST /api/v1/trials.
+        mode:
+          type: string
+          enum: [url, upload, joint]
+        personas:
+          type: array
+          items:
+            type: string
+    TrialStatus:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        id:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        stage:
+          type: integer
+          minimum: 0
+          maximum: 4
+        stageLabel:
+          type: string
+        stages:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+              label:
+                type: string
+              state:
+                type: string
+                enum: [pending, current, done]
+        score:
+          type: integer
+          nullable: true
+        mode:
+          type: string
+          enum: [url, upload, joint]
+        partial:
+          type: boolean
+          description: True when a joint audit kept at least two successful reviewers but one failed.
+        personas:
+          type: array
+          items:
+            type: string
+          description: Reviewer ids selected for this report.
+        error:
+          type: object
+          nullable: true
+          properties:
+            code:
+              type: string
+            detail:
+              type: string
+        url:
+          type: string
+        shareUrl:
+          type: string
+        report:
+          type: object
+          nullable: true
+          description: Full report JSON when a machine call reads a completed report.
+    PaymentRequired:
+      type: object
+      description: >
+        Informational x402 challenge. X-PAYMENT proof verification is not
+        implemented, so this response cannot currently be completed.
+      properties:
+        x402Version:
+          type: integer
+        error:
+          type: string
+        accepts:
+          type: array
+          items:
+            type: object
+            properties:
+              scheme:
+                type: string
+              network:
+                type: string
+              asset:
+                type: string
+              maxAmountRequired:
+                type: string
+              payTo:
+                type: string
+              resource:
+                type: string
+              description:
+                type: string
+              mimeType:
+                type: string
+    AskRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 3
+          maxLength: 500
+        personaId:
+          type: string
+    FollowupMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        answer:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: object
+        createdAt:
+          type: string
+    AskAnswer:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        answer:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: object
+        remaining:
+          type: integer
+        persona:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            tagline:
+              type: string
+    ConfigResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        personas:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: object
+              tagline:
+                type: object
+              description:
+                type: object
+              maxPages:
+                type: integer
+              patienceSeconds:
+                type: number
+        pricing:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              reports:
+                type: integer
+              period:
+                type: string
+              price:
+                type: object
+                properties:
+                  usd:
+                    type: number
+                  eur:
+                    type: number
+                  sek:
+                    type: number
+        freeTrial:
+          type: object
+          properties:
+            perVisitor:
+              type: integer
+            perIpDay:
+              type: integer
+            dailyCap:
+              type: integer
+        payments:
+          type: object
+          properties:
+            ready:
+              type: boolean
+            stripe:
+              type: boolean
+            paypal:
+              type: boolean
+            methods:
+              type: array
+              items:
+                type: string
+            currencies:
+              type: array
+              items:
+                type: string
+            refundDays:
+              type: integer
+          description: >
+            payments.ready stays false until the operator opens checkout.
+            payments.methods lists only Stripe or PayPal providers whose server
+            credentials are configured. Only USD, EUR and SEK are supported.
+        uploads:
+          type: object
+          properties:
+            ready:
+              type: boolean
+            maxMb:
+              type: integer
+        joint:
+          type: object
+          properties:
+            maxPersonas:
+              type: integer
+            defaultPersonas:
+              type: array
+              items:
+                type: string
+        followup:
+          type: object
+          properties:
+            maxRounds:
+              type: integer
+            maxQuestionChars:
+              type: integer
+        retentionDays:
+          type: integer
+          description: 30-day GDPR retention applied to database rows and object storage.
+        storage:
+          type: object
+          properties:
+            driver:
+              type: string
+              enum: [local, s3, r2]
+        adminReady:
+          type: boolean
+    BillingCheckoutRequest:
+      type: object
+      required: [plan_id, currency, provider]
+      properties:
+        plan_id:
+          type: string
+          enum: [single, creator]
+        currency:
+          type: string
+          enum: [USD, EUR, SEK]
+        provider:
+          type: string
+          enum: [stripe, paypal]
+    BillingCheckoutResponse:
+      type: object
+      required: [ok, orderId, provider, currency, amountMinor, credits, checkoutUrl]
+      properties:
+        ok:
+          type: boolean
+        orderId:
+          type: string
+          pattern: "^[0-9a-f]{32}$"
+        provider:
+          type: string
+          enum: [stripe, paypal]
+        currency:
+          type: string
+          enum: [USD, EUR, SEK]
+        amountMinor:
+          type: integer
+          description: Server-owned amount in the currency's minor unit.
+        credits:
+          type: integer
+          enum: [1, 10]
+        checkoutUrl:
+          type: string
+          format: uri
+    BillingSummary:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        free:
+          type: object
+          properties:
+            limit:
+              type: integer
+            used:
+              type: integer
+            remaining:
+              type: integer
+              nullable: true
+        paidCredits:
+          type: integer
+        orders:
+          type: array
+          items:
+            type: object
+            properties:
+              orderId:
+                type: string
+              planId:
+                type: string
+                enum: [single, creator]
+              credits:
+                type: integer
+              currency:
+                type: string
+                enum: [USD, EUR, SEK]
+              amountMinor:
+                type: integer
+              provider:
+                type: string
+                enum: [stripe, paypal]
+              status:
+                type: string
+                enum: [pending, paid, failed]
+              createdAt:
+                type: string
+              paidAt:
+                type: string
+                nullable: true
+    Discovery:
+      type: object
+      properties:
+        service:
+          type: string
+        version:
+          type: string
+        capability:
+          type: string
+        auth:
+          type: object
+        pricing:
+          type: object
+        paymentsReady:
+          type: boolean
+        x402Ready:
+          type: boolean
+        endpoints:
+          type: object
+    Error:
+      type: object
+      required: [ok, code, detail]
+      properties:
+        ok:
+          type: boolean
+          enum: [false]
+        code:
+          type: string
+        detail:
+          type: string

@@ -1,0 +1,13 @@
+# Optional local reverse proxy with automatic TLS (only if you terminate TLS
+# on the host instead of using Cloudflare Tunnel).
+trial.008ai.online {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8095 {
+        header_up Host {host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+}

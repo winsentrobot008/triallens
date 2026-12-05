@@ -1,0 +1,14 @@
+{
+  "name": "triallens-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Playwright engine for TrialLens human-style website trials",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "trial": "node run-trial.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.0"
+  }
+}

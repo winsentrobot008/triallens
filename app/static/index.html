@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <title>TrialLens — See your website through a real user's eyes</title>
+  <meta name="description" content="TrialLens sends a realistic reviewer through your public website and returns a human-style trial report with screenshots, waits, friction points and the top three changes that improve conversion.">
+  <link rel="canonical" href="https://trial.008ai.online/">
+  <meta property="og:title" content="TrialLens — a real user's trial report for your website">
+  <meta property="og:description" content="Pick a reviewer persona, paste a public URL, and get a candid report with screenshots and the top three conversion fixes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trial.008ai.online/">
+  <link rel="stylesheet" href="/static/styles.css?v=20261205d">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand-group">
+      <a class="brand" href="/" aria-label="TrialLens home">
+        <span class="lens" aria-hidden="true"></span>
+        <span>TrialLens</span>
+      </a>
+      <a class="brand-home" href="https://008ai.online" data-i18n="nav.home">← 008AI Home</a>
+    </div>
+    <nav class="site-nav" aria-label="Primary" data-i18n-aria-label="a11y.primaryNav">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a href="#reports" data-i18n="nav.reports">My reports</a>
+      <label class="visually-hidden" for="lang-toggle" data-i18n="lang.label">Language</label>
+      <select class="lang-toggle" id="lang-toggle">
+        <option value="en">English</option>
+        <option value="sv">Svenska</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="ja">日本語</option>
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+      </select>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">AI user trial · human-style report</p>
+        <h1 id="hero-title" data-i18n="hero.title">See your website through a real user's eyes.</h1>
+        <p class="lede" data-i18n="hero.lede">Paste a public URL. Choose a reviewer personality. In a few minutes you get a candid trial report with real screenshots, the exact moments you almost lost them, and the three changes worth making first.</p>
+        <div class="hero-actions">
+          <button type="button" class="button primary" id="hero-cta" data-i18n="hero.cta">Run a free trial</button>
+          <a class="button ghost" href="#how" data-i18n="hero.secondary">See what you get</a>
+        </div>
+        <p class="trust-line" data-i18n="hero.trust">1 free report per visitor · no card required · 14-day money-back guarantee when paid plans open</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="report-card">
+          <div class="report-card-top">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="report-url">your-product.com</span>
+          </div>
+          <div class="report-score">
+            <span class="score-ring">78</span>
+            <div>
+              <strong data-i18n="mock.verdict">“I got the idea, but I hesitated at the price.”</strong>
+              <span data-i18n="mock.meta">Impatient first-timer · 4 pages · 6 screenshots</span>
+            </div>
+          </div>
+          <div class="report-lines">
+            <span style="--w:92%"></span>
+            <span style="--w:76%"></span>
+            <span style="--w:64%"></span>
+          </div>
+          <div class="report-shots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="report-fix">
+            <span class="fix-rank">1</span>
+            <span data-i18n="mock.fix">Put the outcome, not the feature list, above the fold.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench" id="workbench" aria-labelledby="workbench-title">
+      <div class="section-head">
+        <h2 id="workbench-title" data-i18n="workbench.title">Run a trial in three steps</h2>
+        <p data-i18n="workbench.sub">No setup, no code, no API key. The reviewer only visits public pages and never completes a payment.</p>
+      </div>
+
+      <nav class="steps-nav" aria-label="Trial steps" data-i18n-aria-label="a11y.stepsNav">
+        <ol class="steps">
+          <li class="step is-active" data-step="1" aria-current="step">
+            <span class="step-num">1</span><span data-i18n="step.one">Choose the page</span>
+          </li>
+          <li class="step" data-step="2">
+            <span class="step-num">2</span><span data-i18n="step.two">Pick a reviewer</span>
+          </li>
+          <li class="step" data-step="3">
+            <span class="step-num">3</span><span data-i18n="step.three">Start the trial</span>
+          </li>
+        </ol>
+      </nav>
+
+      <form id="trial-form" class="trial-form" novalidate>
+        <section class="form-step" id="step-1" aria-labelledby="step-1-title">
+          <h3 id="step-1-title" tabindex="-1" data-i18n="step1.title">What should the reviewer visit?</h3>
+          <div class="field">
+            <label for="target-url" data-i18n="step1.label">Public page URL</label>
+            <input id="target-url" name="url" type="url" inputmode="url" autocomplete="url"
+                   autocapitalize="none" autocorrect="off" spellcheck="false"
+                   placeholder="https://your-product.com" data-i18n-placeholder="step1.placeholder" aria-describedby="url-hint url-error" required>
+            <p class="hint" id="url-hint" data-i18n="step1.hint">Use a public http or https page. Local addresses, private networks and login-only pages are rejected.</p>
+            <p class="field-error" id="url-error" role="alert" hidden></p>
+          </div>
+
+          <details class="upload-panel" id="upload-panel">
+            <summary data-i18n="step1.uploadSummary">Or upload a short product demo video / screenshots</summary>
+            <div class="field">
+              <label for="upload-file" data-i18n="step1.uploadLabel">Demo file</label>
+              <input id="upload-file" name="upload" type="file" accept="video/mp4,video/webm,image/png,image/jpeg,image/webp" aria-describedby="upload-hint upload-status">
+              <p class="hint" id="upload-hint" data-i18n="step1.uploadHint">MP4/WebM up to 50 MB, or PNG/JPG/WebP screenshots. We extract up to five frames.</p>
+              <p class="hint" id="upload-status" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <button type="button" class="button primary" id="to-step-2" data-i18n="step.nextReviewer">Next: choose a reviewer</button>
+          </div>
+        </section>
+
+        <section class="form-step" id="step-2" aria-labelledby="step-2-title" hidden>
+          <h3 id="step-2-title" tabindex="-1" data-i18n="step2.title">Who should try it?</h3>
+          <fieldset class="persona-fieldset">
+            <legend class="visually-hidden" data-i18n="step2.legend">Reviewer persona</legend>
+            <div class="joint-toggle">
+              <label for="joint-mode">
+                <input type="checkbox" id="joint-mode" name="jointMode">
+                <span data-i18n="step2.joint">Joint audit with 2–3 reviewers</span>
+              </label>
+              <p class="hint" data-i18n="step2.jointHint">One crawl, several perspectives: impatient first-timer, paid buyer and skeptical veteran by default.</p>
+            </div>
+            <div class="persona-grid" id="persona-grid"></div>
+            <div class="persona-grid" id="joint-grid" hidden></div>
+            <p class="hint" id="joint-count" role="status" aria-live="polite"></p>
+          </fieldset>
+          <p class="field-error" id="persona-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="button ghost" id="back-to-1" data-i18n="step.back">Back</button>
+            <button type="button" class="button primary" id="to-step-3" data-i18n="step.nextTrial">Next: start the trial</button>
+          </div>
+        </section>
+
+        <section class="form-step" id="step-3" aria-labelledby="step-3-title" hidden>
+          <h3 id="step-3-title" tabindex="-1" data-i18n="step3.title">Anything specific to check?</h3>
+          <div class="field">
+            <label for="custom-goal" data-i18n="step3.goalLabel">Optional goal (one sentence)</label>
+            <textarea id="custom-goal" name="customGoal" maxlength="200" rows="2"
+                      placeholder="e.g. Does the pricing page make the refund policy obvious?" data-i18n-placeholder="step3.goalPlaceholder"
+                      aria-describedby="goal-hint"></textarea>
+            <p class="hint" id="goal-hint" data-i18n="step3.goalHint">Leave it blank and the reviewer follows the persona's own instincts.</p>
+          </div>
+          <div class="summary-box" id="summary-box" aria-live="polite"></div>
+          <p class="field-error" id="trial-submit-error" role="alert" tabindex="-1" hidden></p>
+          <p class="hint" id="trial-quota-hint" data-i18n="error.freeUsedHint" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="button ghost" id="back-to-2" data-i18n="step.back">Back</button>
+            <button type="submit" class="button primary" id="start-trial" data-i18n="step3.submit">Start my free trial</button>
+            <button type="button" class="button primary" id="trial-quota-cta" data-i18n="error.freeUsedCta" hidden>Buy a report pack to continue</button>
+            <button type="button" class="button secondary" id="trial-quota-login" data-i18n="error.freeUsedLogin" hidden>Sign in or create account</button>
+          </div>
+          <p class="hint" data-i18n="step3.quota">Free trial: one report per visitor. If the review fails on our side, the free trial is returned automatically.</p>
+        </section>
+      </form>
+
+      <section class="progress-view" id="progress-view" aria-labelledby="progress-title" hidden>
+        <h3 id="progress-title" tabindex="-1" data-i18n="progress.title">Your reviewer is on the page</h3>
+        <div class="progress-wrap">
+          <progress id="trial-progress" max="4" value="1" aria-labelledby="progress-title"></progress>
+          <p class="hint" id="progress-detail" role="status" aria-live="polite"></p>
+          <p class="hint" id="progress-wait" role="status" aria-live="polite"></p>
+        </div>
+        <ol class="stage-list" id="stage-list"></ol>
+        <p class="field-error" id="trial-error" role="alert" hidden></p>
+        <div class="form-actions" id="progress-actions" hidden>
+          <button type="button" class="button primary" id="retry-trial" data-i18n="progress.retry">Try another page</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title" data-i18n="how.title">What the report actually contains</h2>
+        <p data-i18n="how.sub">Written like a real person's debrief, not an engineer's QA ticket.</p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">◎</span>
+          <h3 data-i18n="how.oneTitle">A score and a verdict</h3>
+          <p data-i18n="how.oneBody">A 100-point experience score and one sentence on whether the reviewer would stay, subscribe or leave.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">▣</span>
+          <h3 data-i18n="how.twoTitle">The first five seconds</h3>
+          <p data-i18n="how.twoBody">What they understood from the first screen, with a real screenshot and how long it took to appear.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">↯</span>
+          <h3 data-i18n="how.threeTitle">The walkthrough and the stalls</h3>
+          <p data-i18n="how.threeBody">A plain-language timeline: where it felt smooth, where they hesitated, and how many seconds they waited.</p>
+        </article>
+        <article class="how-card">
+          <span class="how-icon" aria-hidden="true">✎</span>
+          <h3 data-i18n="how.fourTitle">Top three fixes</h3>
+          <p data-i18n="how.fourBody">The changes most likely to improve trust and conversion, ranked, with the reason each one matters.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="section-head">
+        <h2 id="pricing-title" data-i18n="pricing.title">Simple packs, no subscription trap</h2>
+        <p data-i18n="pricing.sub">Start free. Buy more when a report saves you a launch mistake.</p>
+      </div>
+      <div class="currency-row" role="group" aria-label="Currency" data-i18n-aria-label="a11y.currency">
+        <button type="button" class="currency is-active" data-currency="usd">USD</button>
+        <button type="button" class="currency" data-currency="eur">EUR</button>
+        <button type="button" class="currency" data-currency="sek">SEK</button>
+      </div>
+      <div class="pricing-grid" id="pricing-grid"></div>
+      <p class="payments-line" id="payments-line" data-i18n="pricing.payments">One-time packs only · Stripe or PayPal when available · USD/EUR/SEK · 14-day money-back guarantee</p>
+      <p class="hint" id="payments-status" role="status" aria-live="polite"></p>
+      <p class="payments-balance" id="billing-balance" role="status" aria-live="polite"></p>
+      <p class="payments-return" id="billing-return-status" role="status" aria-live="polite" hidden></p>
+      <div class="account-panel" id="account-panel">
+        <h3 class="account-title" id="account-title" data-i18n="account.title">Keep your credits across devices</h3>
+        <p class="hint account-note" id="account-note" data-i18n="account.note">Credits bought in this browser stay with it. Clearing cookies can lose them — sign in by email to keep reports and credits across devices.</p>
+        <p class="account-line" id="account-line" role="status" aria-live="polite"></p>
+        <p class="hint account-status" id="account-status" role="status" aria-live="polite"></p>
+        <div class="form-actions account-actions">
+          <button type="button" class="button secondary" id="account-login" data-i18n="account.signIn">Sign in by email</button>
+          <button type="button" class="button primary" id="account-claim-button" data-i18n="account.claim" hidden>Claim credits</button>
+          <button type="button" class="button ghost" id="account-logout" data-i18n="account.signOut" hidden>Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="reports" id="reports" aria-labelledby="reports-title">
+      <div class="section-head">
+        <h2 id="reports-title" data-i18n="reports.title">My reports</h2>
+        <p data-i18n="reports.sub">Reports are kept for 30 days. Delete any report yourself at any time.</p>
+      </div>
+      <div id="reports-list" class="reports-list"></div>
+      <p class="hint" id="reports-status" role="status" aria-live="polite"></p>
+      <p class="hint" id="reports-empty" data-i18n="reports.empty">No reports yet. Run your first free trial above.</p>
+      <div class="form-actions">
+        <button type="button" class="button danger ghost" id="delete-all" data-i18n="reports.deleteAll" hidden>Delete all my reports</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <a class="brand small" href="/"><span class="lens" aria-hidden="true"></span> TrialLens</a>
+      <p class="hint"><span data-i18n="footer.notePrefix">A</span> <a href="https://008ai.online">008AI</a> <span data-i18n="footer.noteSuffix">product. Reports are generated from public pages and your inputs.</span></p>
+    </div>
+    <nav aria-label="Legal" data-i18n-aria-label="a11y.legalNav">
+      <a href="https://008ai.online" data-i18n="footer.home">008AI Home</a>
+      <a href="/privacy" data-i18n="footer.privacy">Privacy</a>
+      <a href="/terms" data-i18n="footer.terms">Terms</a>
+      <a href="/refund" data-i18n="footer.refund">Refund</a>
+      <button type="button" class="link-button" id="consent-settings" data-i18n="footer.cookies">Cookie settings</button>
+      <button type="button" class="link-button" id="feedback-open" data-i18n="footer.feedback">Feedback</button>
+      <noscript><a href="mailto:hello@008ai.online?subject=TrialLens%20feedback">Feedback by email</a></noscript>
+    </nav>
+  </footer>
+
+  <aside class="consent-banner" id="consent-banner" aria-labelledby="consent-title" hidden>
+    <div>
+      <h2 id="consent-title" data-i18n="consent.title">Cookies and measurement</h2>
+      <p data-i18n="consent.body">We use one essential cookie to keep your reports. With your permission we also record first-party, anonymous funnel events (event name, page, language). No ads, no cross-site tracking, no email or page content.</p>
+      <a href="/privacy" data-i18n="consent.more">Read the privacy policy</a>
+    </div>
+    <div class="consent-actions">
+      <button type="button" class="button secondary" id="consent-reject" data-i18n="consent.reject">Reject optional</button>
+      <button type="button" class="button primary" id="consent-accept" data-i18n="consent.accept">Accept optional</button>
+    </div>
+  </aside>
+
+  <dialog id="checkout-dialog" aria-labelledby="checkout-title" aria-describedby="checkout-copy">
+    <form id="checkout-form">
+      <h2 id="checkout-title" data-i18n="checkout.title">Buy a TrialLens pack</h2>
+      <p id="checkout-copy" data-i18n="checkout.body">One-time purchase. No subscription is created.</p>
+      <div class="checkout-summary" aria-live="polite">
+        <span id="checkout-plan"></span>
+        <strong id="checkout-amount"></strong>
+      </div>
+      <div class="field">
+        <label for="checkout-currency" data-i18n="checkout.currencyLabel">Currency</label>
+        <select id="checkout-currency" name="currency">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="SEK">SEK</option>
+        </select>
+      </div>
+      <fieldset class="payment-methods">
+        <legend data-i18n="checkout.providerLegend">Payment method</legend>
+        <div id="payment-methods"></div>
+      </fieldset>
+      <p class="field-error" id="checkout-error" role="alert" hidden></p>
+      <p class="hint" id="checkout-status" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="button" class="button ghost" id="checkout-cancel" data-i18n="checkout.cancel">Cancel</button>
+        <button type="submit" class="button primary" id="checkout-submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title" aria-describedby="auth-copy">
+    <form id="auth-form">
+      <h2 id="auth-title" data-i18n="auth.title">Sign in or create account</h2>
+      <p id="auth-copy" data-i18n="auth.body">Enter your email for a one-time sign-in link (valid for 15 minutes). First-time users get an account automatically and can claim credits and reports from this browser.</p>
+      <div class="field">
+        <label for="auth-email" data-i18n="auth.emailLabel">Email</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" autofocus>
+      </div>
+      <p class="field-error" id="auth-error" role="alert" hidden></p>
+      <p class="hint" id="auth-status" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="button" class="button ghost" id="auth-cancel" data-i18n="auth.cancel">Cancel</button>
+        <button type="submit" class="button primary" id="auth-submit" data-i18n="auth.send">Send link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="claim-dialog" aria-labelledby="claim-title" aria-describedby="claim-copy">
+    <h2 id="claim-title" data-i18n="claim.title">Move this browser's data to your account?</h2>
+    <p id="claim-copy"></p>
+    <form method="dialog">
+      <button value="cancel" class="button secondary" autofocus data-i18n="claim.cancel">Not now</button>
+      <button value="claim" class="button primary" data-i18n="claim.confirm">Move it</button>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title" data-i18n="delete.title">Delete this report?</h2>
+    <p data-i18n="delete.body">The report and its screenshots will be removed permanently.</p>
+    <form method="dialog">
+      <button value="cancel" class="button secondary" autofocus data-i18n="delete.cancel">Cancel</button>
+      <button value="delete" class="button danger" data-i18n="delete.confirm">Delete</button>
+    </form>
+  </dialog>
+
+  <dialog id="feedback-dialog" aria-labelledby="feedback-title" aria-describedby="feedback-intro">
+    <form id="feedback-form" method="dialog" novalidate>
+      <h2 id="feedback-title" data-i18n="feedback.title">What got in your way?</h2>
+      <p class="hint" id="feedback-intro" data-i18n="feedback.intro">One sentence is enough. We read every note; nothing is published.</p>
+
+      <div class="field">
+        <label for="feedback-message" id="feedback-message-label" data-i18n="feedback.messageLabel">Your one-line blocker</label>
+        <textarea id="feedback-message" name="message" rows="4" maxlength="2000"
+          required autofocus aria-describedby="feedback-message-hint feedback-error"
+          placeholder="e.g. I waited 6 seconds, hit 403, and could not find the price." data-i18n-placeholder="feedback.messagePlaceholder"></textarea>
+        <p class="hint" id="feedback-message-hint" data-i18n="feedback.messageHint">5–500 characters. No passwords, card numbers or private data.</p>
+      </div>
+
+      <div class="field">
+        <label for="feedback-context" id="feedback-context-label" data-i18n="feedback.contextLabel">Page or report</label>
+        <input id="feedback-context" name="context" type="text" readonly>
+        <p class="hint" id="feedback-context-hint" data-i18n="feedback.contextHint">Added automatically so we can reproduce it.</p>
+      </div>
+
+      <div class="field">
+        <label for="feedback-contact" id="feedback-contact-label" data-i18n="feedback.contactLabel">Contact (optional)</label>
+        <input id="feedback-contact" name="contact" type="text" maxlength="200"
+          autocomplete="email" inputmode="email"
+          placeholder="Email or handle, only if you want a reply." data-i18n-placeholder="feedback.contactPlaceholder">
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="feedback-website">Website</label>
+        <input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <p class="field-error" id="feedback-error" role="alert" hidden></p>
+      <p class="hint" id="feedback-status" role="status" aria-live="polite"></p>
+
+      <div class="form-actions">
+        <button type="button" class="button ghost" id="feedback-cancel" data-i18n="feedback.cancel">Cancel</button>
+        <button type="submit" class="button primary" id="feedback-submit" disabled data-i18n="feedback.submit">Send note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/billing-client.js?v=20261201a" defer></script>
+  <script src="/static/i18n-extra.js?v=20261205d" defer></script>
+  <script src="/static/app.js?v=20261205d" defer></script>
+  <script src="/static/feedback.js?v=20261205d" defer></script>
+</body>
+</html>

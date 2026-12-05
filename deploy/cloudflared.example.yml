@@ -1,0 +1,17 @@
+# Cloudflare Tunnel example for trial.008ai.online -> local 8095
+# 1. Copy to %USERPROFILE%\.cloudflared\config.yml (or pass with --config).
+# 2. Replace <tunnel-id> and the credentials path.
+# 3. Never commit the credentials JSON.
+
+tunnel: triallens
+credentials-file: C:\Users\<you>\.cloudflared\<tunnel-id>.json
+
+ingress:
+  - hostname: trial.008ai.online
+    service: http://127.0.0.1:8095
+    originRequest:
+      connectTimeout: 15s
+      noHappyEyeballs: false
+      keepAliveTimeout: 90s
+      noTLSVerify: false
+  - service: http_status:404

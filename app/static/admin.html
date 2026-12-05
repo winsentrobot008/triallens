@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operator console · TrialLens</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=20261205b">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="lens" aria-hidden="true"></span> TrialLens</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </header>
+  <main id="main" class="legal-page">
+    <h1>Operator console</h1>
+    <p class="hint">Admin access is created from server environment variables. This page is not indexed and is not linked from the public site.</p>
+
+    <section id="login-panel" aria-labelledby="login-title">
+      <h2 id="login-title">Sign in</h2>
+      <form id="admin-login-form" class="trial-form" novalidate>
+        <div class="field">
+          <label for="admin-username">Username</label>
+          <input id="admin-username" name="username" type="text" autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="field-error" id="admin-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="button primary">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="admin-panel" hidden aria-labelledby="panel-title">
+      <div class="section-head">
+        <h2 id="panel-title">TrialLens activity</h2>
+        <p>Admins bypass free-trial and per-network limits; engine concurrency and daily capacity still apply.</p>
+      </div>
+      <div class="how-grid" id="stats-grid"></div>
+      <div class="form-actions">
+        <button type="button" class="button ghost" id="refresh-stats">Refresh</button>
+        <button type="button" class="button danger ghost" id="admin-logout">Sign out</button>
+      </div>
+      <h2>All reports</h2>
+      <div class="reports-list" id="admin-reports"></div>
+      <p class="hint" id="admin-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 TrialLens · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refund</a></p>
+  </footer>
+  <script src="/static/admin.js?v=20261130b" defer></script>
+</body>
+</html>

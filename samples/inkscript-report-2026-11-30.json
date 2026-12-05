@@ -1,0 +1,348 @@
+{
+  "schema": "triallens.report/1",
+  "id": "c62d16cfc13746528766da4052979e9a",
+  "createdAt": "2026-11-30T07:55:11+00:00",
+  "targetUrl": "https://inkscript.008ai.online/",
+  "mode": "url",
+  "language": "zh",
+  "persona": {
+    "id": "paid-buyer",
+    "name": "精算付费买家",
+    "tagline": "专看价格页值不值得掏钱。"
+  },
+  "score": 58,
+  "verdict": "条款和退款写得挺实在，但价格页本身缺失，我看不到10条包多少钱，下单前还得再犹豫一次。",
+  "firstImpression": "打开首页不到一秒就出画面了，第一句“输入文案，生成会配音、会写字的白板动画”很直白，我立刻知道这是干嘛的。往下能看到免费试用每天1条、最多150字，还有“购买10条视频包后可生成最多1500字”这句话，说明确实有付费包。但我翻来翻去找不到这个包卖多少钱、包含什么，只看到一个“$0”和“云端生图 API（平台计费）”的小字。作为愿意掏钱的人，我最想先看到价格和包含内容，结果第一屏给的是免费额度和算力模式的选择，有点像让我先玩再谈钱。",
+  "journey": [
+    {
+      "step": "首屏看卖点",
+      "detail": "页面很快出来，标题和“免费试用 · 150”很清楚，我一眼明白是文案转白板视频，每天能免费试1条。",
+      "wait_seconds": 0.1,
+      "feeling": "smooth"
+    },
+    {
+      "step": "找价格",
+      "detail": "我盯着“购买10条视频包后可生成最多1500字”这句找了半天，没看到10条包的价格、有效期、能不能单买，只看到$0。",
+      "wait_seconds": 0.1,
+      "feeling": "stuck"
+    },
+    {
+      "step": "翻服务条款",
+      "detail": "点进服务条款，第4条写“付费包包含10条视频额度”，技术失败不扣额度，这条让我稍微安心一点，但价格还是没写。",
+      "wait_seconds": 0.1,
+      "feeling": "hesitated"
+    },
+    {
+      "step": "看隐私政策",
+      "detail": "隐私政策提到支付走Pay-Maotang，支持Stripe、PayPal、USDT等通道，说明支付是真接了，不是画饼。",
+      "wait_seconds": 0.0,
+      "feeling": "smooth"
+    },
+    {
+      "step": "看退款政策",
+      "detail": "退款页写得比较实在：首次购买14天内未使用可全额退，用了部分按比例退，5个工作日内给结果，还提醒别发卡号和私钥。",
+      "wait_seconds": 0.0,
+      "feeling": "smooth"
+    },
+    {
+      "step": "回头看下单入口",
+      "detail": "逛完一圈回来，我仍然不知道点哪里买、买完多少钱，购买相关的按钮只看到InkScript、中文、EN这些，没找到明确的“购买”入口。",
+      "wait_seconds": 0.0,
+      "feeling": "hesitated"
+    }
+  ],
+  "visualFindings": [
+    {
+      "issue": "首页没有独立的价格区，付费包价格只字未提，唯一能读到的价格是$0。",
+      "impact": "愿意付费的人最想知道“多少钱买什么”，找不到就只能先放着，转化直接卡在这一步。"
+    },
+    {
+      "issue": "“购买10条视频包”这句话埋在免费试用的说明里，没有链接、没有按钮。",
+      "impact": "看起来像随口一提，用户会怀疑这个包是不是真的在卖，信任感打折。"
+    },
+    {
+      "issue": "首页同时列出云端、本机、自有PC三种算力模式和两种渲染模式，小字多、信息密。",
+      "impact": "我本来只想确认价格和退款，却被技术选项绕进去，犹豫次数变多。"
+    },
+    {
+      "issue": "条款、隐私、退款三页底部互相链接很清楚，但页面上没有明显的“购买/查看价格”入口。",
+      "impact": "信任材料齐全却接不上下游动作，用户看完政策也走不到付款。"
+    }
+  ],
+  "top3": [
+    {
+      "title": "在首页加一个清楚的价格区",
+      "why": "写明10条包的价格、包含什么、有效期，以及免费额度和付费额度的区别，让买家不用猜。",
+      "expected_effect": "减少“到底多少钱”的犹豫，愿意付费的人能直接判断值不值。"
+    },
+    {
+      "title": "把“购买10条视频包”做成可点的按钮",
+      "why": "现在它只是一句说明文字，用户不知道去哪买；做成按钮并标上价格，路径就通了。",
+      "expected_effect": "从了解卖点到下单的距离缩短，转化更顺。"
+    },
+    {
+      "title": "在价格区旁边直接放退款要点",
+      "why": "退款页写得好，但藏在二级页面；把“14天未使用可全额退、技术失败不扣额度”提到价格旁边，等于给下单一个理由。",
+      "expected_effect": "降低首次付费的心理门槛，让我少犹豫一次。"
+    }
+  ],
+  "closingQuote": "政策和退款都写得挺靠谱，可我连10条包卖多少钱都没看到，这钱我暂时还不敢掏。",
+  "screenshots": [
+    {
+      "file": "01-entry.png",
+      "label": "首屏",
+      "caption": "首页首屏：/"
+    },
+    {
+      "file": "02-entry-full.png",
+      "label": "整页",
+      "caption": "整页：/"
+    },
+    {
+      "file": "03-page.png",
+      "label": "页面 2",
+      "caption": "页面：/terms"
+    },
+    {
+      "file": "04-page.png",
+      "label": "页面 3",
+      "caption": "页面：/privacy"
+    },
+    {
+      "file": "05-page.png",
+      "label": "页面 4",
+      "caption": "页面：/refund"
+    }
+  ],
+  "timeline": [
+    {
+      "atSeconds": 2.7,
+      "phase": "first-impression",
+      "action": "Entered the page",
+      "detail": "The first screen showed \"输入文案，生成会配音、会写字的白板动画。\".",
+      "waitSeconds": 0.1
+    },
+    {
+      "atSeconds": 5.4,
+      "phase": "walkthrough",
+      "action": "Opened /terms",
+      "detail": "Moved to /terms from the previous page.",
+      "waitSeconds": 0.1
+    },
+    {
+      "atSeconds": 7.6,
+      "phase": "walkthrough",
+      "action": "Opened /privacy",
+      "detail": "Moved to /privacy from the previous page.",
+      "waitSeconds": 0
+    },
+    {
+      "atSeconds": 9.9,
+      "phase": "walkthrough",
+      "action": "Opened /refund",
+      "detail": "Moved to /refund from the previous page.",
+      "waitSeconds": 0
+    }
+  ],
+  "blockers": [
+    {
+      "kind": "none",
+      "detail": "No blocking errors were observed."
+    }
+  ],
+  "metrics": {
+    "pages": 4,
+    "entry_load_ms": 397,
+    "entry_lcp_ms": 432,
+    "entry_cls": 0.0003,
+    "entry_overflow_px": 0,
+    "entry_small_targets": 15,
+    "entry_images_without_alt": 0
+  },
+  "technical": {
+    "pages": [
+      {
+        "path": "/",
+        "title": "InkScript — 文案转白板动画",
+        "status": 200,
+        "timing": {
+          "loadMs": 397,
+          "lcpMs": 432,
+          "cls": 0.0003,
+          "ttfbMs": 76,
+          "fcpMs": 432,
+          "longTasks": 0,
+          "navigationWaitSeconds": 0.1,
+          "aboveFoldTextLength": 284
+        },
+        "layout": {
+          "horizontalOverflowPx": 0,
+          "offenders": [],
+          "smallTargets": [
+            "a \"✎ InkScript\" 115x35",
+            "button \"登录\" 55x35",
+            "button \"中文\" 57x39",
+            "button \"EN\" 47x39",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13",
+            "input \"\" 13x13"
+          ],
+          "fontSamples": [
+            "span 12px \"01\"",
+            "span 12px \"02\"",
+            "span 12px \"03\"",
+            "span 12px \"04\"",
+            "span 12px \"05\"",
+            "small 12px \"规则切分 / 低成本分镜模型\"",
+            "span 11px \"待命\"",
+            "small 12px \"云端生图 API（平台计费）\""
+          ],
+          "clipped": [],
+          "fixedBottom": [],
+          "headingCount": 7,
+          "h1Count": 1,
+          "headingSkips": [],
+          "imagesWithoutAlt": 0,
+          "brokenImages": 0,
+          "smallInputs": 0,
+          "interactiveCount": 39
+        }
+      },
+      {
+        "path": "/terms",
+        "title": "服务条款 · InkScript",
+        "status": 200,
+        "timing": {
+          "loadMs": 146,
+          "lcpMs": 252,
+          "cls": 0,
+          "ttfbMs": 51,
+          "fcpMs": 252,
+          "longTasks": 0,
+          "navigationWaitSeconds": 0.1,
+          "aboveFoldTextLength": 529
+        },
+        "layout": {
+          "horizontalOverflowPx": 0,
+          "offenders": [],
+          "smallTargets": [
+            "a \"✎InkScript\" 115x35",
+            "a \"隐私政策\" 64x20",
+            "a \"退款政策\" 64x20",
+            "a \"← 返回工作室\" 101x26",
+            "a \"008ai.online\" 93x20",
+            "a \"Terms\" 40x23",
+            "a \"Privacy\" 48x23",
+            "a \"Refund\" 49x23"
+          ],
+          "fontSamples": [],
+          "clipped": [],
+          "fixedBottom": [],
+          "headingCount": 10,
+          "h1Count": 1,
+          "headingSkips": [],
+          "imagesWithoutAlt": 0,
+          "brokenImages": 0,
+          "smallInputs": 0,
+          "interactiveCount": 9
+        }
+      },
+      {
+        "path": "/privacy",
+        "title": "隐私政策 · InkScript",
+        "status": 200,
+        "timing": {
+          "loadMs": 92,
+          "lcpMs": 168,
+          "cls": 0,
+          "ttfbMs": 17,
+          "fcpMs": 168,
+          "longTasks": 0,
+          "navigationWaitSeconds": 0,
+          "aboveFoldTextLength": 751
+        },
+        "layout": {
+          "horizontalOverflowPx": 0,
+          "offenders": [],
+          "smallTargets": [
+            "a \"✎InkScript\" 115x35",
+            "a \"服务条款\" 64x20",
+            "a \"退款政策\" 64x20",
+            "a \"← 返回工作室\" 101x26",
+            "a \"008ai.online\" 93x20",
+            "a \"Terms\" 40x23",
+            "a \"Privacy\" 48x23",
+            "a \"Refund\" 49x23"
+          ],
+          "fontSamples": [],
+          "clipped": [],
+          "fixedBottom": [],
+          "headingCount": 9,
+          "h1Count": 1,
+          "headingSkips": [],
+          "imagesWithoutAlt": 0,
+          "brokenImages": 0,
+          "smallInputs": 0,
+          "interactiveCount": 9
+        }
+      },
+      {
+        "path": "/refund",
+        "title": "退款政策 · InkScript",
+        "status": 200,
+        "timing": {
+          "loadMs": 74,
+          "lcpMs": 136,
+          "cls": 0,
+          "ttfbMs": 27,
+          "fcpMs": 136,
+          "longTasks": 0,
+          "navigationWaitSeconds": 0,
+          "aboveFoldTextLength": 562
+        },
+        "layout": {
+          "horizontalOverflowPx": 0,
+          "offenders": [],
+          "smallTargets": [
+            "a \"✎InkScript\" 115x35",
+            "a \"服务条款\" 64x20",
+            "a \"隐私政策\" 64x20",
+            "a \"← 返回工作室\" 101x26",
+            "a \"008ai.online\" 93x20",
+            "a \"Terms\" 40x23",
+            "a \"Privacy\" 48x23",
+            "a \"Refund\" 49x23"
+          ],
+          "fontSamples": [],
+          "clipped": [],
+          "fixedBottom": [],
+          "headingCount": 7,
+          "h1Count": 1,
+          "headingSkips": [],
+          "imagesWithoutAlt": 0,
+          "brokenImages": 0,
+          "smallInputs": 0,
+          "interactiveCount": 9
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4281,
+      "completion_tokens": 1051,
+      "total_tokens": 5332,
+      "prompt_tokens_details": {
+        "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 3641
+    }
+  }
+}
