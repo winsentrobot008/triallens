@@ -33,8 +33,9 @@ def test_trial_requires_public_url_and_uses_free_quota(tmp_path, monkeypatch):
             "/api/trials",
             json={"url": "https://github.com/", "persona": "paid-buyer", "language": "en"},
         )
-        assert second.status_code == 403
-        assert second.json()["code"] == "FREE_TRIAL_USED"
+        assert second.status_code == 402
+        assert second.json()["code"] == "TRIAL_EXHAUSTED"
+        assert second.json()["legacy_code"] == "FREE_TRIAL_USED"
 
         local = client.post(
             "/api/trials",

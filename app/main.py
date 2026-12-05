@@ -195,8 +195,13 @@ class FeedbackRequest(BaseModel):
     website: str = ""
 
 
-def _error(status: int, code: str, detail: str) -> JSONResponse:
-    return JSONResponse({"ok": False, "code": code, "detail": detail}, status_code=status)
+def _error(status: int, code: str, detail: str, legacy_code: str | None = None) -> JSONResponse:
+    payload: dict[str, Any] = {"ok": False, "code": code, "detail": detail}
+    if legacy_code:
+        # Clients shipped before the 402 alignment check the old code; keep it
+        # visible without changing the canonical status/code contract.
+        payload["legacy_code"] = legacy_code
+    return JSONResponse(payload, status_code=status)
 
 
 def _copy_set_cookie(target: Response, source: Response) -> Response:
@@ -1384,9 +1389,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             admin=admin,
         )
         if not ok:
-            status = 403 if code == "FREE_TRIAL_USED" else 429 if code == "DAILY_IP_LIMIT" else 503
+            if code == "FREE_TRIAL_USED":
+                return _error(
+                    402,
+                    "TRIAL_EXHAUSTED",
+                    "This visitor has already used the free trial.",
+                    legacy_code=code,
+                )
+            status = 429 if code == "DAILY_IP_LIMIT" else 503
             detail = {
-                "FREE_TRIAL_USED": "This visitor has already used the free trial.",
                 "DAILY_IP_LIMIT": "The daily trial limit for this network is reached.",
                 "DAILY_CAP_REACHED": "TrialLens reached today's review capacity. Try again tomorrow.",
             }.get(code, "The trial could not start.")

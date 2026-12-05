@@ -1,4 +1,5 @@
 import dns from "node:dns/promises";
+import https from "node:https";
 import net from "node:net";
 
 const BLOCKED_SUFFIXES = [".localhost", ".local", ".internal", ".home.arpa", ".lan", ".test", ".invalid", ".example"];
@@ -28,6 +29,54 @@ const BLOCKED_V4 = [
   ["224.0.0.0", 4],
   ["240.0.0.0", 4],
 ].map(([base, bits]) => ({ base: ipv4ToInt(base), mask: bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0 }));
+
+const DOH_HOST = "cloudflare-dns.com";
+
+function dohQuery(host, type) {
+  return new Promise((resolve) => {
+    const query = `name=${encodeURIComponent(host)}&type=${type}`;
+    const request = https.request(
+      {
+        host: DOH_HOST,
+        path: `/dns-query?${query}`,
+        method: "GET",
+        headers: { accept: "application/dns-json" },
+        timeout: 4000,
+      },
+      (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          body += chunk;
+        });
+        response.on("end", () => {
+          try {
+            resolve(JSON.parse(body));
+          } catch {
+            resolve(null);
+          }
+        });
+      },
+    );
+    request.on("timeout", () => request.destroy());
+    request.on("error", () => resolve(null));
+    request.end();
+  });
+}
+
+/** Resolve A/AAAA over DNS-over-HTTPS when the system resolver cannot answer. */
+async function dohLookup(host) {
+  const addresses = [];
+  for (const type of ["A", "AAAA"]) {
+    const payload = await dohQuery(host, type);
+    for (const answer of payload?.Answer || []) {
+      if ((answer.type === 1 || answer.type === 28) && typeof answer.data === "string") {
+        addresses.push(answer.data);
+      }
+    }
+  }
+  return addresses;
+}
 
 export function isPublicIp(address) {
   if (!address) return false;
@@ -88,7 +137,11 @@ export async function assertPublicUrl(raw, { resolve = true } = {}) {
     try {
       records = await dns.lookup(host, { all: true });
     } catch {
-      throw new Error("URL_DNS_FAILED");
+      const fallback = await dohLookup(host);
+      if (!fallback.length) throw new Error("URL_DNS_FAILED");
+      if (!fallback.every(isPublicIp)) throw new Error("URL_PRIVATE_HOST");
+      cache.set(host, { addresses: fallback, expires: Date.now() + 60_000 });
+      return url;
     }
     const addresses = records.map((record) => record.address);
     cache.set(host, { addresses, expires: Date.now() + 60_000 });

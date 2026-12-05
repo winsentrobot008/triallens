@@ -102,6 +102,7 @@ const I18N = {
     "billing.refreshError": "Your credit balance could not be refreshed. A completed payment may still be processing.",
     "account.title": "Keep your credits across devices",
     "account.note": "Credits bought in this browser stay with it. Clearing cookies can lose them — sign in by email to keep reports and credits across devices.",
+    "account.noteNoEmail": "Email sign-in is not available right now. Credits stay in this browser; clearing cookies can lose them.",
     "account.signedInAs": "Signed in as {email}",
     "account.signIn": "Sign in by email",
     "account.signOut": "Sign out",
@@ -136,6 +137,7 @@ const I18N = {
     "error.generic": "Something went wrong. Please try again.",
     "error.freeUsed": "This visitor has already used the free trial.",
     "error.freeUsedHint": "Buy a report pack to keep testing. You can also sign in or create an account to use credits and reports from another browser.",
+    "error.freeUsedHintNoEmail": "Buy a report pack to keep testing. Sign-in is unavailable, so credits stay in this browser.",
     "error.freeUsedCta": "Buy a report pack to continue",
     "error.freeUsedLogin": "Sign in or create account",
     "error.daily": "The daily limit is reached. Try again tomorrow.",
@@ -259,6 +261,7 @@ const I18N = {
     "billing.refreshError": "暂时无法刷新已购额度；已完成的付款可能仍在处理中。",
     "account.title": "跨设备保留额度",
     "account.note": "在此浏览器购买的额度只属于它；清除 Cookie 可能丢失。用邮箱登录后，报告和额度可跨设备保留。",
+    "account.noteNoEmail": "邮箱登录暂不可用。额度仅保留在此浏览器；清除 Cookie 可能丢失。",
     "account.signedInAs": "已登录：{email}",
     "account.signIn": "邮箱登录",
     "account.signOut": "退出登录",
@@ -293,6 +296,7 @@ const I18N = {
     "error.generic": "出了点问题，请再试一次。",
     "error.freeUsed": "这位访客已经用过免费试用了。",
     "error.freeUsedHint": "购买报告包可继续测试；也可以登录 / 自动创建账号，使用其他浏览器已购的额度与报告。",
+    "error.freeUsedHintNoEmail": "购买报告包可继续测试。登录暂不可用，额度仅保留在此浏览器。",
     "error.freeUsedCta": "购买报告包继续测试",
     "error.freeUsedLogin": "登录 / 自动创建账号",
     "error.daily": "今天的额度已用完，请明天再试。",
@@ -321,6 +325,9 @@ const LANG_ALIASES = {
   de: "de",
   fr: "fr",
   es: "es",
+  pt: "pt",
+  "pt-pt": "pt",
+  "pt-br": "pt",
   ja: "ja",
   zh: "zh-CN",
   "zh-cn": "zh-CN",
@@ -507,8 +514,14 @@ function showTrialSubmitError(message, showQuotaCta = false) {
   const hint = $("#trial-quota-hint");
   const start = $("#start-trial");
   if (cta) cta.hidden = !showQuotaCta;
-  if (login) login.hidden = !showQuotaCta;
-  if (hint) hint.hidden = !showQuotaCta;
+  if (login) login.hidden = !showQuotaCta || !emailAuthAvailable();
+  if (hint) {
+    hint.hidden = !showQuotaCta;
+    if (showQuotaCta) {
+      hint.dataset.i18n = emailAuthAvailable() ? "error.freeUsedHint" : "error.freeUsedHintNoEmail";
+      hint.textContent = t(hint.dataset.i18n);
+    }
+  }
   if (start) start.hidden = showQuotaCta;
   if (target) {
     target.focus({ preventScroll: true });
@@ -559,7 +572,11 @@ function updateJointCount() {
   const el = $("#joint-count");
   if (!el || !state.config) return;
   const max = state.config.joint?.maxPersonas || 3;
-  el.textContent = t("step2.jointCount", { n: state.jointPersonas.length, max });
+  // The counter belongs to joint mode only; hide it when the toggle is off.
+  el.hidden = !state.joint;
+  el.textContent = state.joint
+    ? t("step2.jointCount", { n: state.jointPersonas.length, max })
+    : "";
 }
 
 function renderJointPersonas() {
@@ -802,17 +819,28 @@ function showAccountStatus(message, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
+function emailAuthAvailable() {
+  // /api/config exposes auth.email/auth.smtp; older servers omitted it, so
+  // treat a missing flag as available instead of hiding a working entry point.
+  return state.config?.auth?.email !== false;
+}
+
 function renderAccount() {
   const account = state.account;
   const signedIn = Boolean(account?.signedIn);
+  const canEmail = emailAuthAvailable();
   const line = $("#account-line");
   const note = $("#account-note");
   const login = $("#account-login");
   const claim = $("#account-claim-button");
   const logout = $("#account-logout");
   if (line) line.textContent = signedIn ? t("account.signedInAs", { email: account.email || "" }) : "";
-  if (note) note.hidden = signedIn;
-  if (login) login.hidden = signedIn;
+  if (note) {
+    note.hidden = signedIn;
+    note.dataset.i18n = canEmail ? "account.note" : "account.noteNoEmail";
+    note.textContent = t(canEmail ? "account.note" : "account.noteNoEmail");
+  }
+  if (login) login.hidden = signedIn || !canEmail;
   if (logout) logout.hidden = !signedIn;
   if (claim) {
     const available = signedIn && Boolean(account?.claimable?.available);
@@ -846,6 +874,10 @@ function processAuthReturn() {
 }
 
 function openAuthDialog() {
+  if (!emailAuthAvailable()) {
+    showAccountStatus(t("account.unavailable"), true);
+    return;
+  }
   setError($("#auth-error"), "");
   const status = $("#auth-status");
   if (status) status.textContent = "";
@@ -870,6 +902,10 @@ function openClaimDialog() {
 
 async function submitMagicLink(event) {
   event.preventDefault();
+  if (!emailAuthAvailable()) {
+    setError($("#auth-error"), t("account.unavailable"));
+    return;
+  }
   const input = $("#auth-email");
   const email = String(input?.value || "").trim();
   const submit = $("#auth-submit");
@@ -1013,6 +1049,7 @@ async function loadConfig() {
     renderJointPersonas();
     renderPricing();
     renderSummary();
+    renderAccount();
     if (!state.config.uploads.ready) {
       const panel = $("#upload-panel");
       if (panel) panel.hidden = true;
@@ -1082,15 +1119,16 @@ async function submitTrial(event) {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
+      const exhausted = payload.code === "TRIAL_EXHAUSTED" || payload.code === "FREE_TRIAL_USED";
       const message =
-        payload.code === "FREE_TRIAL_USED"
+        exhausted
           ? t("error.freeUsed")
           : payload.code === "DAILY_IP_LIMIT" || payload.code === "DAILY_CAP_REACHED"
             ? t("error.daily")
             : payload.code === "VISION_NOT_CONFIGURED"
               ? t("error.vision")
               : payload.detail || t("error.generic");
-      showTrialSubmitError(message, payload.code === "FREE_TRIAL_USED");
+      showTrialSubmitError(message, exhausted);
       button.disabled = false;
       return;
     }
@@ -1384,6 +1422,7 @@ function setupEvents() {
     $("#persona-grid").hidden = state.joint;
     $("#joint-grid").hidden = !state.joint;
     setError($("#persona-error"), "");
+    updateJointCount();
     renderSummary();
   });
   $("#back-to-1")?.addEventListener("click", () => showStep(1));

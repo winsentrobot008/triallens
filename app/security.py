@@ -9,10 +9,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import ipaddress
+import json
 import re
 import socket
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import deque
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -33,6 +37,33 @@ BLOCKED_HOSTS = {"localhost", "localhost.localdomain", "ip6-localhost", "metadat
 HOSTNAME_RE = re.compile(
     r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.?$"
 )
+DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query"
+DOH_TIMEOUT_SECONDS = 4.0
+
+
+def _doh_lookup(host: str) -> set[str]:
+    """Resolve A/AAAA over DNS-over-HTTPS when the system resolver fails.
+
+    Some restricted networks cannot resolve ordinary public domains even though
+    the site itself is reachable. Every returned address still passes the same
+    public-IP check, so this widens resolution, not the SSRF boundary.
+    """
+    addresses: set[str] = set()
+    for record_type in ("A", "AAAA"):
+        query = urllib.parse.urlencode({"name": host, "type": record_type})
+        request = urllib.request.Request(
+            f"{DOH_ENDPOINT}?{query}",
+            headers={"accept": "application/dns-json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=DOH_TIMEOUT_SECONDS) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except (OSError, ValueError):
+            continue
+        for answer in payload.get("Answer") or []:
+            if answer.get("type") in (1, 28) and isinstance(answer.get("data"), str):
+                addresses.add(answer["data"])
+    return addresses
 
 
 class UrlRejected(ValueError):
@@ -123,9 +154,11 @@ def validate_target_url(raw: str, *, resolve_dns: bool = True) -> TargetUrl:
     if resolve_dns and literal is None:
         try:
             infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            addresses = {info[4][0] for info in infos}
         except socket.gaierror as exc:
-            raise UrlRejected("URL_DNS_FAILED", "The hostname could not be resolved.") from exc
-        addresses = {info[4][0] for info in infos}
+            addresses = _doh_lookup(host)
+            if not addresses:
+                raise UrlRejected("URL_DNS_FAILED", "The hostname could not be resolved.") from exc
         if not addresses:
             raise UrlRejected("URL_DNS_FAILED", "The hostname did not resolve to an address.")
         for address in addresses:
