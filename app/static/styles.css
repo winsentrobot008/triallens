@@ -69,9 +69,9 @@ h1, h2, h3, h4 {
   margin: 0 0 0.6rem;
 }
 
-h1 { font-size: clamp(2.35rem, 5vw, 4.1rem); }
-h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
-h3 { font-size: 1.22rem; }
+h1 { font-size: clamp(1.95rem, 4.2vw, 3rem); }
+h2 { font-size: clamp(1.45rem, 2.4vw, 1.95rem); }
+h3 { font-size: 1.15rem; }
 
 p { margin: 0 0 1rem; }
 a { color: var(--brand-2); text-underline-offset: 0.18em; overflow-wrap: anywhere; }
@@ -223,20 +223,20 @@ main {
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   gap: 3rem;
   align-items: center;
-  padding: 3.2rem 0 3.8rem;
+  padding: 2.6rem 0 3rem;
 }
 
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--accent);
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
 
 .lede {
-  font-size: 1.14rem;
+  font-size: 1.06rem;
   color: var(--ink-soft);
   max-width: 38rem;
 }
@@ -251,7 +251,7 @@ main {
 
 .trust-line {
   margin-top: 1rem;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   color: var(--ink-soft);
 }
 
@@ -489,7 +489,7 @@ textarea { min-height: 4.5rem; resize: vertical; overflow-wrap: anywhere; word-b
 input::placeholder, textarea::placeholder { color: #8a7f92; }
 input:user-invalid, textarea:user-invalid { border-color: var(--danger); }
 
-.hint { font-size: 0.86rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+.hint { font-size: 0.92rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
 .field-error {
   margin: 0.4rem 0 0;
   padding: 0.55rem 0.75rem;
@@ -769,7 +769,7 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, #ec4899, #e11d4
   backdrop-filter: blur(16px);
 }
 .report-row a { font-weight: 600; }
-.report-meta { font-size: 0.82rem; color: var(--ink-soft); }
+.report-meta { font-size: 0.88rem; color: var(--ink-soft); }
 .status-pill {
   display: inline-block;
   padding: 0.1rem 0.55rem;
@@ -876,6 +876,14 @@ dialog h2 { font-size: 1.4rem; }
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Near-square windows (1024x1024, 800x800) stack the hero so the headline
+   keeps a comfortable measure instead of wrapping into a thin column. */
+@media (max-aspect-ratio: 6/5) and (min-width: 700px) {
+  .hero { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 0 2.4rem; }
+  .hero-visual { order: 2; }
+  .report-card { transform: none; width: min(100%, 460px); }
 }
 
 @media (max-width: 900px) {

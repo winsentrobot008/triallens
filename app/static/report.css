@@ -50,9 +50,9 @@ body {
 }
 ::selection { background: rgb(236 72 153 / 0.3); }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0 0 0.6rem; }
-h1 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -0.015em; }
-h2 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
-h3 { font-size: 1.1rem; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
+h3 { font-size: 1.05rem; }
 p { margin: 0 0 1rem; }
 a { color: var(--brand-2); }
 img { max-width: 100%; display: block; }
@@ -167,7 +167,7 @@ img { max-width: 100%; display: block; }
   color: var(--accent);
   margin-bottom: 0.5rem;
 }
-.meta { color: var(--ink-soft); font-size: 0.88rem; margin: 0.4rem 0 0; word-break: break-all; }
+.meta { color: var(--ink-soft); font-size: 0.92rem; margin: 0.4rem 0 0; word-break: break-all; }
 
 .hero-shot {
   margin: 1.4rem 0 0;
@@ -181,7 +181,7 @@ img { max-width: 100%; display: block; }
 }
 .hero-shot img { width: 100%; max-height: 520px; object-fit: cover; object-position: top; }
 figure { margin: 1rem 0; }
-figcaption { font-size: 0.8rem; color: var(--ink-soft); padding: 0.5rem 0.7rem; }
+figcaption { font-size: 0.86rem; color: var(--ink-soft); padding: 0.5rem 0.7rem; }
 
 .report-section { padding: 1.8rem 0; border-bottom: 1px solid var(--line); }
 .report-section h2 { margin-bottom: 1rem; }
@@ -204,7 +204,7 @@ figcaption { font-size: 0.8rem; color: var(--ink-soft); padding: 0.5rem 0.7rem; 
 .step-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
 .step-head strong { font-size: 1rem; }
 .wait {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink-soft);
   background: rgb(255 255 255 / 0.6);
@@ -212,9 +212,9 @@ figcaption { font-size: 0.8rem; color: var(--ink-soft); padding: 0.5rem 0.7rem; 
   padding: 0.05rem 0.5rem;
   white-space: nowrap;
 }
-.journey p { margin: 0.3rem 0 0.4rem; color: var(--ink-soft); font-size: 0.94rem; }
+.journey p { margin: 0.3rem 0 0.4rem; color: var(--ink-soft); font-size: 0.96rem; }
 .badge {
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
@@ -290,7 +290,7 @@ figcaption { font-size: 0.8rem; color: var(--ink-soft); padding: 0.5rem 0.7rem; 
 .button.primary { background: linear-gradient(135deg, #db2777, #e11d48); color: #fff; box-shadow: 0 10px 24px -12px rgb(236 72 153 / 0.55); }
 .button.secondary { background: rgb(255 255 255 / 0.62); color: var(--ink); border-color: var(--glass-border); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .button.danger { background: linear-gradient(135deg, #be123c, #9f1239); color: #fff; }
-.hint { font-size: 0.84rem; color: var(--ink-soft); margin: 0.4rem 0 0; }
+.hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0.4rem 0 0; }
 
 .report-cta { padding: 2rem 0 0; }
 
