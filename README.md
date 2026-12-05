@@ -8,8 +8,8 @@
 - Product: `TrialLens` (AI user trial / UX report SaaS)
 - Target domain: `https://trial.008ai.online`
 - Local port: `8095`
-- Source: `apps/triallens` (Tier 2 independent app; nothing is imported from the
-  root QA suite at runtime)
+- Source: standalone repository, extracted from the git008 `apps/triallens`
+  Tier 2 app (nothing is imported from the root QA suite at runtime)
 
 ---
 
@@ -70,7 +70,7 @@ factory; TrialLens is the commercial package around the same capabilities.
 ## 3. Structure
 
 ```
-apps/triallens/
+triallens/                  repository root
   app/
     main.py               FastAPI routes, cookies, quota, jobs, admin, machine API
     config.py             env-driven settings (no secrets committed)
@@ -100,7 +100,7 @@ apps/triallens/
 ## 4. Local run
 
 ```powershell
-cd apps/triallens
+# from the repository root
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 cd engine
@@ -116,7 +116,7 @@ Open `http://127.0.0.1:8095`.
 The OS already has Playwright Chromium installed from the QA suite; if not:
 
 ```powershell
-cd apps/triallens/engine
+cd engine
 npx playwright install chromium
 ```
 
@@ -193,7 +193,7 @@ The web/API process keeps no durable report files on local disk:
 Container build:
 
 ```powershell
-cd apps/triallens
+# from the repository root
 docker build -t triallens:local .
 ```
 
@@ -240,6 +240,19 @@ Do not mount persistent local report storage; keep the container stateless.
   (Bearer or HTTP 402/x402). Machine billing fails closed with
   `PAYMENTS_NOT_CONFIGURED` until an address/key is configured.
 
+### 5.1 Pricing
+
+Prices are server-owned and identical in `/api/config`, the UI and checkout:
+
+| Plan | Price | Reports | Billing |
+|---|---|---|---|
+| `single` | $4.90 / €4.50 / 49 SEK | 1 | one-time |
+| `creator` | $9.90 / €8.90 / 99 SEK | 10 | one-time |
+| `studio` | $19.90 / €17.90 / 199 SEK | 30 | monthly, coming soon |
+
+They are defined once in `PRICING` in `app/main.py`; the browser never submits
+an amount. Only USD, EUR and SEK are supported.
+
 ---
 
 ## 6. Security boundaries
@@ -266,7 +279,7 @@ Do not mount persistent local report storage; keep the container stateless.
 ## 7. Tests
 
 ```powershell
-cd apps/triallens
+# from the repository root
 .\.venv\Scripts\python.exe -m pytest tests -q
 cd engine
 node --test test/*.test.mjs
@@ -305,3 +318,9 @@ credentials. The container deliberately keeps no persistent local report data.
   implemented. `payments_ready` stays false until provider keys are configured
   and the operator opens checkout.
 - Cloudflare Tunnel and DNS are documented but not applied here.
+
+---
+
+## 10. License
+
+MIT — see [LICENSE](LICENSE).
