@@ -18,9 +18,12 @@
 .replay-frame {
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border, rgb(255 255 255 / 0.85));
   border-radius: 1rem;
   background: var(--paper-2);
+  box-shadow: var(--glass-shadow-soft, 0 12px 30px -18px rgb(236 72 153 / 0.22));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .replay-frame img {
@@ -47,9 +50,12 @@
 
 .replay-notes {
   padding: 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border, rgb(255 255 255 / 0.85));
   border-radius: 1rem;
   background: var(--paper-2);
+  box-shadow: var(--glass-shadow-soft, 0 12px 30px -18px rgb(236 72 153 / 0.22));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .replay-notes h3 {
@@ -120,13 +126,15 @@
   min-block-size: 2.75rem;
   min-inline-size: 2.75rem;
   padding: 0.4rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border, rgb(255 255 255 / 0.85));
   border-radius: 0.7rem;
   background: var(--paper-2);
   color: var(--ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .replay-dot:hover {

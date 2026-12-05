@@ -328,7 +328,7 @@ def _esc(value: Any) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-CSS_VERSION = "20261204a"
+CSS_VERSION = "20261205p"
 
 
 def render_report_html(
