@@ -46,6 +46,7 @@ from .feedback_store import (
 from .payment_slots import build_payment_slots
 from .db import Store, new_id, now_iso
 from .personas import DEFAULT_PERSONA, PERSONAS, get_persona
+from .rant_box.router import build_rant_router
 from .security import (
     RateLimiter,
     UrlRejected,
@@ -2106,6 +2107,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {"ok": True, "id": report_id, "status": "queued", "statusUrl": f"/api/v1/trials/{report_id}"},
             status_code=202,
         )
+
+    app.include_router(build_rant_router(settings))
 
     if settings.static_dir.exists():
         app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")

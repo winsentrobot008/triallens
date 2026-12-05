@@ -12,6 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://trial.008ai.online/">
   <link rel="stylesheet" href="/static/styles.css?v=20261205q">
+  <link rel="stylesheet" href="/static/rant-box/rant-box.css?v=20261205a">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -172,6 +173,9 @@
             <button type="button" class="button secondary" id="trial-quota-subscribe" data-i18n="error.freeUsedSubscribeCta" hidden>Subscribe monthly</button>
             <button type="button" class="button secondary" id="trial-quota-login" data-i18n="error.freeUsedLogin" hidden>Sign in or create account</button>
           </div>
+          <div id="trial-quota-rant" hidden>
+            <rant-box data-enabled="1" data-endpoint="/rant/api/submit" data-app="triallens"></rant-box>
+          </div>
           <p class="hint" data-i18n="step3.quota">Free trial: one report per visitor. If the review fails on our side, the free trial is returned automatically.</p>
         </section>
       </form>
@@ -276,6 +280,9 @@
       <button type="button" class="link-button" id="feedback-open" data-i18n="footer.feedback">Feedback</button>
       <noscript><a href="mailto:hello@008ai.online?subject=TrialLens%20feedback">Feedback by email</a></noscript>
     </nav>
+    <div class="rant-box-slot">
+      <rant-box data-enabled="1" data-endpoint="/rant/api/submit" data-app="triallens"></rant-box>
+    </div>
   </footer>
 
   <aside class="consent-banner" id="consent-banner" aria-labelledby="consent-title" hidden>
@@ -395,9 +402,10 @@
     </form>
   </dialog>
 
+  <script src="/static/rant-box/rant-box.js?v=20261205a" defer></script>
   <script src="/static/billing-client.js?v=20261201a" defer></script>
   <script src="/static/i18n-extra.js?v=20261205s" defer></script>
-  <script src="/static/app.js?v=20261205s" defer></script>
+  <script src="/static/app.js?v=20261205t" defer></script>
   <script src="/static/feedback.js?v=20261205d" defer></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "version": "2026-12-05",
+  "modules": {
+    "008ai": {
+      "endpoint": "/api/rant",
+      "defaultLocale": "en"
+    },
+    "triallens": {
+      "endpoint": "/rant/api/submit",
+      "defaultLocale": "en"
+    }
+  },
+  "tags": [
+    { "id": "slow", "zh": "太慢/卡顿", "en": "Too slow / laggy" },
+    { "id": "pricing", "zh": "价格/方案没看懂", "en": "Pricing / plans unclear" },
+    { "id": "layout", "zh": "页面/布局别扭", "en": "Awkward layout" },
+    { "id": "missing", "zh": "缺功能", "en": "Missing feature" },
+    { "id": "rant", "zh": "纯吐槽", "en": "Just venting" }
+  ],
+  "limits": {
+    "messageMin": 1,
+    "messageMax": 280,
+    "pageMax": 200,
+    "bodyMaxBytes": 2048,
+    "linksMax": 2,
+    "tagRequired": false,
+    "messageRequired": false,
+    "requireTagOrMessage": true
+  },
+  "rateLimit": {
+    "perIpPerHour": 5,
+    "perIpPerDay": 20,
+    "globalPerDay": 200,
+    "minSubmitIntervalMs": 2000,
+    "duplicateWindowMs": 600000
+  },
+  "storage": {
+    "redisPrefix": "rant:",
+    "jsonlDir": "rant-box",
+    "retentionDays": 90,
+    "modes": ["log", "redis", "forward"]
+  },
+  "privacy": {
+    "collectIpPlaintext": false,
+    "collectCookies": false,
+    "collectUserAgentFull": false,
+    "retentionDays": 90,
+    "fields": [
+      "tag",
+      "message",
+      "page",
+      "locale",
+      "device",
+      "app",
+      "version",
+      "createdAt",
+      "ipHash",
+      "uaFamily",
+      "elapsedMs"
+    ]
+  }
+}

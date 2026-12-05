@@ -1,0 +1,238 @@
+.rant-box {
+  --rant-fg: #1f2328;
+  --rant-muted: #59636e;
+  --rant-border: #d0d7de;
+  --rant-bg: #ffffff;
+  --rant-subtle: #f6f8fa;
+  --rant-accent: #0b57d0;
+  --rant-accent-fg: #ffffff;
+  --rant-error: #b3261e;
+  color: var(--rant-fg);
+  background: var(--rant-bg);
+  border: 1px solid var(--rant-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.5;
+  max-width: 40rem;
+}
+
+.rant-box *,
+.rant-box *::before,
+.rant-box *::after {
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rant-box {
+    --rant-fg: #e6edf3;
+    --rant-muted: #9198a1;
+    --rant-border: #3d444d;
+    --rant-bg: #0d1117;
+    --rant-subtle: #161b22;
+    --rant-accent: #6cb6ff;
+    --rant-accent-fg: #0d1117;
+    --rant-error: #ff7b72;
+  }
+}
+
+.rant-box__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.rant-box__hint {
+  margin: 0 0 0.75rem;
+  color: var(--rant-muted);
+  font-size: 0.9375rem;
+}
+
+.rant-box__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.rant-box__legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.rant-box__tag {
+  display: inline-flex;
+}
+
+.rant-box__tag-input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.rant-box__tag-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--rant-border);
+  border-radius: 999px;
+  background: var(--rant-subtle);
+  color: var(--rant-fg);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.rant-box__tag-input:checked + .rant-box__tag-label {
+  border-color: var(--rant-accent);
+  background: var(--rant-accent);
+  color: var(--rant-accent-fg);
+}
+
+.rant-box__tag-input:focus-visible + .rant-box__tag-label {
+  outline: 3px solid var(--rant-accent);
+  outline-offset: 2px;
+}
+
+.rant-box__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.rant-box__label {
+  font-weight: 600;
+}
+
+.rant-box__textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 0.75rem;
+  border: 1px solid var(--rant-border);
+  border-radius: 0.5rem;
+  background: var(--rant-bg);
+  color: var(--rant-fg);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.rant-box__textarea:focus-visible {
+  outline: 3px solid var(--rant-accent);
+  outline-offset: 2px;
+}
+
+.rant-box__textarea[aria-invalid="true"] {
+  border-color: var(--rant-error);
+  border-width: 2px;
+}
+
+.rant-box__counter {
+  align-self: flex-end;
+  color: var(--rant-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rant-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rant-box__submit,
+.rant-box__again {
+  min-height: 48px;
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--rant-accent);
+  color: var(--rant-accent-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rant-box__submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.rant-box__submit:focus-visible,
+.rant-box__again:focus-visible {
+  outline: 3px solid var(--rant-fg);
+  outline-offset: 2px;
+}
+
+.rant-box__privacy {
+  color: var(--rant-muted);
+  font-size: 0.8125rem;
+}
+
+.rant-box__error {
+  margin: 0.5rem 0 0;
+  color: var(--rant-error);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.rant-box__error[hidden] {
+  display: none;
+}
+
+.rant-box__error-icon {
+  display: inline-block;
+  width: 1.1em;
+  text-align: center;
+}
+
+.rant-box__live {
+  min-height: 1.25em;
+  margin: 0;
+  color: var(--rant-muted);
+  font-size: 0.875rem;
+}
+
+.rant-box__status {
+  margin: 0 0 0.75rem;
+  color: var(--rant-fg);
+  font-weight: 600;
+}
+
+.rant-box__hp {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (pointer: coarse) {
+  .rant-box__tag-label,
+  .rant-box__submit,
+  .rant-box__again {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rant-box__tag-label {
+    transition: none;
+  }
+}

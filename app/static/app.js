@@ -521,9 +521,11 @@ function showTrialSubmitError(message, showQuotaCta = false) {
   const login = $("#trial-quota-login");
   const hint = $("#trial-quota-hint");
   const start = $("#start-trial");
+  const quotaRant = $("#trial-quota-rant");
   if (cta) cta.hidden = !showQuotaCta;
   if (subscribe) subscribe.hidden = !showQuotaCta;
   if (login) login.hidden = !showQuotaCta || !emailAuthAvailable();
+  if (quotaRant) quotaRant.hidden = !showQuotaCta;
   if (hint) {
     hint.hidden = !showQuotaCta;
     if (showQuotaCta) {
@@ -547,9 +549,11 @@ function clearTrialSubmitError() {
   const login = $("#trial-quota-login");
   const hint = $("#trial-quota-hint");
   const start = $("#start-trial");
+  const quotaRant = $("#trial-quota-rant");
   if (cta) cta.hidden = true;
   if (subscribe) subscribe.hidden = true;
   if (login) login.hidden = true;
+  if (quotaRant) quotaRant.hidden = true;
   if (hint) hint.hidden = true;
   if (start) start.hidden = false;
 }
