@@ -784,6 +784,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 partial=partial,
                 completed_at=db_module.now_iso(),
             )
+            if facts.get("degraded"):
+                store.refund_trial(report_id, "degraded_report_refund")
             if is_joint and failed_personas:
                 store.refund_trial(report_id, "joint_partial_refund")
         except (EngineError, LlmError, VisionError, UploadError) as exc:

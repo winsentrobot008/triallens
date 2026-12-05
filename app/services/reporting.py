@@ -60,6 +60,8 @@ def assemble_report(
         "persona": _persona_public(persona, language),
         "score": narrative["score"],
         "verdict": narrative["verdict"],
+        "degraded": bool(facts.get("degraded")),
+        "degradeReason": facts.get("degradeReason") or "",
         "firstImpression": narrative["first_impression"],
         "journey": narrative["journey"],
         "churnPoints": narrative.get("churn_points") or [],
@@ -269,6 +271,17 @@ def render_markdown(report: dict[str, Any], base_url: str = "") -> str:
         f"**{labels['reviewer']}:** {report['persona']['name']} — {report['persona']['tagline']}  ",
         f"**{labels['date']}:** {report['createdAt']}",
         "",
+    ]
+    if report.get("degraded"):
+        lines += [
+            "> " + (
+                "结构降级报告：浏览器无法完整渲染目标站点，本次仅基于服务端 HTML 检查可访问性与结构。本次试用未扣除额度。"
+                if zh
+                else "Structure-only report: the browser could not fully render the target, so only accessibility and structure checks from the served HTML were performed. This trial was not charged."
+            ),
+            "",
+        ]
+    lines += [
         f"## {labels['first']}",
         "",
         report["firstImpression"],
@@ -456,6 +469,19 @@ def render_report_html(
     else:
         actions = ""
 
+    degraded_note = ""
+    if report.get("degraded"):
+        message = (
+            "结构降级报告：浏览器无法完整渲染目标站点，本次仅基于服务端 HTML 检查可访问性与结构。本次试用未扣除额度。"
+            if zh
+            else "Structure-only report: the browser could not fully render the target, so only accessibility and structure checks from the served HTML were performed. This trial was not charged."
+        )
+        degraded_note = (
+            '<p style="margin:18px 0;padding:12px 16px;border-radius:14px;'
+            'background:#fff4e5;border:1px solid #f0c36d;color:#6b4a12;font-weight:600;">'
+            f"{_esc(message)}</p>"
+        )
+
     return f"""<!doctype html>
 <html lang="{'zh-CN' if zh else 'en'}">
 <head>
@@ -488,6 +514,7 @@ def render_report_html(
         {actions if is_owner else ''}
       </div>
     </section>
+    {degraded_note}
     {shot_figure(hero, 'hero-shot') if hero else ''}
     <section class="report-section">
       <h2>{labels['first']}</h2>

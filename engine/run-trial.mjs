@@ -4,6 +4,11 @@ import path from "node:path";
 import process from "node:process";
 import { chromium } from "playwright";
 import { assertPublicUrl, isRequestAllowed } from "./lib/guard.mjs";
+import {
+  degradedFacts,
+  degradedSummaryHtml,
+  fetchHomepage,
+} from "./lib/degraded.mjs";
 import { createDiagnostics, installPerfHooks } from "./lib/runtime.mjs";
 import { explore, personaObservations } from "./lib/explorer.mjs";
 import { buildBehaviorSignals, buildDetailSignals } from "./lib/signals.mjs";
@@ -50,11 +55,54 @@ const timeline = [];
 const blockedRequests = [];
 progress(1, `Entering ${targetUrl.hostname} as a ${persona}.`);
 
-const browser = await chromium.launch({
-  headless,
-  args: ["--disable-dev-shm-usage", "--no-sandbox"],
-});
-let result;
+let browser = null;
+let browserLaunchError = "";
+try {
+  browser = await chromium.launch({
+    headless,
+    args: ["--disable-dev-shm-usage", "--no-sandbox"],
+  });
+} catch (error) {
+  browserLaunchError = error instanceof Error ? error.message : String(error);
+}
+
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+  "base64",
+);
+
+async function captureDegradedScreenshot(facts) {
+  const file = "degraded.png";
+  try {
+    if (browser) {
+      const page = await browser.newPage({ viewport: { width: 1024, height: 640 } });
+      await page.setContent(degradedSummaryHtml(facts), { waitUntil: "load" });
+      await page.screenshot({ path: path.join(screenshotsDir, file), animations: "disabled" });
+      await page.close().catch(() => {});
+      return {
+        file,
+        label: "Structure-only review",
+        caption:
+          "Browser rendering was unavailable. This card summarizes the HTML-only accessibility and structure checks.",
+      };
+    }
+  } catch {
+    // Fall back to the placeholder below.
+  }
+  fs.writeFileSync(path.join(screenshotsDir, file), PNG_1PX);
+  return {
+    file,
+    label: "Structure-only review",
+    caption:
+      "Browser rendering was unavailable. The HTML-only accessibility and structure checks are summarized in this report.",
+  };
+}
+
+let result = null;
+let degradedReason = browserLaunchError
+  ? `The browser could not start: ${browserLaunchError}`
+  : "";
+if (browser) {
 try {
   const context = await browser.newContext({
     viewport: { width: width || 1280, height: height || 800 },
@@ -97,6 +145,10 @@ try {
   });
   progress(3, "Checking visuals, waits and friction points.");
 
+  if (exploration.routes.length === 0) {
+    degradedReason =
+      "The browser could not load any page from the target; the site may be unreachable from this host.";
+  } else {
   const behavior = buildBehaviorSignals(exploration.routes, persona, patienceSeconds);
   const detailSignals = buildDetailSignals(exploration.routes);
   const { observations, blockers } = personaObservations(exploration.routes, persona, patienceSeconds);
@@ -142,11 +194,30 @@ try {
     blockers,
     guardBlocked: blockedRequests.slice(0, 20),
   };
+  }
 } catch (error) {
-  fail("ENGINE_FAILED", error instanceof Error ? error.message : String(error));
-} finally {
-  await browser.close().catch(() => {});
+  degradedReason = error instanceof Error ? error.message : String(error);
 }
+}
+
+if (!result) {
+  progress(2, "Browser rendering is unavailable; collecting a structure-only snapshot.");
+  const fetchResult = await fetchHomepage(targetUrl.toString(), { language });
+  result = degradedFacts({
+    target: targetUrl.toString(),
+    persona,
+    language,
+    customGoal,
+    viewport: { width: width || 1280, height: height || 800, isMobile },
+    reason: degradedReason,
+    fetchResult,
+    screenshot: null,
+  });
+  progress(3, "Checking the served HTML structure.");
+  result.screenshots = [await captureDegradedScreenshot(result)];
+}
+
+await browser?.close().catch(() => {});
 
 fs.writeFileSync(path.join(outDir, "result.json"), JSON.stringify(result, null, 2), "utf8");
 progress(3, "Facts collected.");
