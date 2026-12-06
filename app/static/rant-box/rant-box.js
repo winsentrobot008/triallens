@@ -87,7 +87,7 @@
           : docLang.startsWith("zh")
             ? "zh"
             : "en";
-      const app = this.getAttribute("data-app") || "triallens";
+      const app = this.getAttribute("data-app") || "008ai-main";
       const version = this.getAttribute("data-version") || undefined;
       const copy = COPY[locale];
       const uid = `rant-box-${++instance}`;

@@ -2,14 +2,34 @@
   "schema": 1,
   "version": "2026-12-05",
   "modules": {
-    "008ai": {
+    "008ai-main": {
       "endpoint": "/api/rant",
       "defaultLocale": "en"
     },
     "triallens": {
-      "endpoint": "/rant/api/submit",
+      "endpoint": "https://008ai.online/api/rant",
+      "defaultLocale": "en"
+    },
+    "maotang": {
+      "endpoint": "https://008ai.online/api/rant",
+      "defaultLocale": "en"
+    },
+    "calorieai": {
+      "endpoint": "https://008ai.online/api/rant",
       "defaultLocale": "en"
     }
+  },
+  "cors": {
+    "origins": [
+      "https://008ai.online",
+      "https://www.008ai.online",
+      "https://*.008ai.online",
+      "https://*.app008ai.com",
+      "https://calorie-ai-seven.vercel.app"
+    ],
+    "methods": ["POST", "OPTIONS"],
+    "headers": ["Content-Type"],
+    "maxAgeSeconds": 600
   },
   "tags": [
     { "id": "slow", "zh": "太慢/卡顿", "en": "Too slow / laggy" },
